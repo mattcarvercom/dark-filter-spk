@@ -29,7 +29,7 @@ Input is checked as you type. Errors (a selector the browser cannot parse, unbal
 ## How it works
 
 - DSM starts a hidden app from this package whenever the desktop loads. It adds one style sheet to the page and does nothing else. No program runs on the NAS and nothing is fetched from anywhere.
-- The style sheet inverts the page, then turns pictures, the wallpaper, the launcher, the taskbar and the widget panel back, because DSM draws those dark already or they hold real colors.
+- The style sheet inverts the page, then turns pictures, the wallpaper, the launcher, the taskbar and the widget panel back, because DSM draws those dark already or they hold real colors. Charts (canvases) are darkened with everything else, in the widget cards too, so graphs get dark backgrounds.
 - DSM's own pages are themed. Other pages shown in a window (another package's page) keep their own colors unless you list them under **Make dark**.
 - Settings and rules are stored per person in DSM's user settings.
 
