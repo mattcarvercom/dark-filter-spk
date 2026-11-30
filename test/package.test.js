@@ -84,3 +84,7 @@ test('only DSM\'s own pages are themed; a package page in a window keeps its own
   assert.equal(ctx.DsmDarkMode.isDsmFrame(f('about:blank')), false);
   assert.match(read('dark.css'), /iframe:not\(\[src\^="\/webman\/"\]\)/);
 });
+
+test('Ext interface images (class x-..., spacer gifs) are not treated as pictures to put back', () => {
+  for (const f of ['dark.css', 'dark-frame.css']) assert.match(read(f), /img:not\(\[class\*="x-"\]\):not\(\[src\$="s\.gif"\]\)/, f);
+});

@@ -8,7 +8,7 @@
 /* on body, not on html: DSM paints its own background picture on html, and that one must stay as it is */
 body { filter: invert(1) hue-rotate(180deg); }
 
-img, video, picture, svg image,
+img:not([class*="x-"]):not([src$="s.gif"]), video, picture, svg image,
 #sds-wallpaper, .sds-desktop-layout, .syno-sds-appview,
 .taskbar-left-wrapper, .taskbar-buttons-wrapper, .tray-container, .v-widget-window {
   filter: invert(1) hue-rotate(180deg);
@@ -34,6 +34,9 @@ img, video, picture, svg image,
 .x-panel.sds-tray-panel, .x-panel.sds-notify-tray-panel, .x-panel.sds-eject-device-panel, .x-panel.sds-port-disabled-panel {
   box-shadow: 0 4px 16px 0 rgba(255, 255, 255, .6);
 }
+
+/* The Ext toolkit draws many controls (dropdown arrows, tree and tool buttons) as <img class="x-..."> with a sprite background:
+   those are interface, inverted with the rest, and are not the pictures being put back here. */
 
 /* Canvases are charts (Resource Monitor and others) and are drawn on light backgrounds: they are inverted with everything else,
    so they come out dark. Pictures (img, video) are the ones put back. */
