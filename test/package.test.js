@@ -88,3 +88,7 @@ test('only DSM\'s own pages are themed; a package page in a window keeps its own
 test('Ext interface images (class x-..., spacer gifs) are not treated as pictures to put back', () => {
   for (const f of ['dark.css', 'dark-frame.css']) assert.match(read(f), /img:not\(\[class\*="x-"\]\):not\(\[src\$="s\.gif"\]\)/, f);
 });
+
+test('the top-bar overlay shown with a maximized window is given the opposite color so it stays dark', () => {
+  assert.match(read('dark.css'), /\.taskbar-wrapper\.gray-overlay \{ background-color: rgba\(255, 255, 255, \.7\); \}/);
+});

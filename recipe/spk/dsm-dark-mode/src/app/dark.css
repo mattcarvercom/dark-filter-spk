@@ -43,3 +43,7 @@ img:not([class*="x-"]):not([src$="s.gif"]), video, picture, svg image,
 
 /* A page that is not DSM's own (a package's own page in a window) was made with its own colors, so it is not inverted. */
 iframe:not([src^="/webman/"]):not([src*="synology.com/"]) { filter: invert(1) hue-rotate(180deg); }
+
+/* With a maximized window DSM lays a translucent black strip across the whole top bar. Inverted it would be white,
+   so it is given the opposite color, which comes out the same black after the inversion. */
+.taskbar-wrapper.gray-overlay { background-color: rgba(255, 255, 255, .7); }
