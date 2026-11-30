@@ -116,16 +116,16 @@ Ext.define("SYNO.SDS.DarkMode.MainWindow", {
             '<span><b>Dark mode</b><br><span style="opacity:.7">For your account only. It changes how the DSM desktop looks, nothing else.</span></span></label>' +
             '<div style="margin:20px 0 4px"><b>Keep original colors</b></div>' +
             '<div style="opacity:.7;font-size:13px;margin-bottom:6px">CSS selectors, one per line. What they match keeps its normal, light colors. For example <code>.my-panel</code> or <code>#some-id</code>.</div>' +
-            '<textarea id="dm-keep" rows="4" spellcheck="false" style="' + box + '"></textarea>' +
+            '<textarea id="dm-keep" rows="3" spellcheck="false" style="' + box + '"></textarea>' +
             '<div style="margin:16px 0 4px"><b>Custom CSS</b></div>' +
             '<div style="opacity:.7;font-size:13px;margin-bottom:6px">Added after the dark theme, on the desktop itself (not inside windows that are pages of their own).</div>' +
-            '<textarea id="dm-css" rows="6" spellcheck="false" style="' + box + '"></textarea>' +
+            '<textarea id="dm-css" rows="5" spellcheck="false" style="' + box + '"></textarea>' +
             '<div style="display:flex;gap:10px;align-items:center;margin-top:14px">' +
             '<button type="button" id="dm-save" style="padding:6px 18px;border:0;border-radius:6px;background:#1769c9;color:#fff;cursor:pointer">Save</button>' +
             '<button type="button" id="dm-reset" style="padding:6px 14px;border:1px solid rgba(128,128,128,.6);border-radius:6px;background:transparent;color:inherit;cursor:pointer">Clear rules</button>' +
             '<span id="dm-msg" role="status" style="font-size:13px"></span></div></div>';
         this.callParent([Ext.apply({
-            width: 560, height: 560, minWidth: 420, minHeight: 420,
+            width: 560, height: 640, minWidth: 420, minHeight: 420,
             layout: "fit", autoScroll: true,
             items: [{
                 xtype: "box", autoEl: {tag: "div"}, html: html,
