@@ -109,3 +109,13 @@ test('keep box: a pasted rule skeleton works, declarations get a helpful message
   const bad = dm.parseKeep('.a { color: red }');
   assert.match(bad.errors[0], /Line 1: this box takes selectors only\. Put declarations in Custom CSS\./);
 });
+
+test('"Make dark" selectors switch the put-back off, are checked like the others, and are stored per person', () => {
+  const { ctx, doc } = fakeDesktop({ dark: 'iframe[src^="/my-app/"]' }), dm = ctx.DsmDarkMode; dm.start();
+  assert.match(doc.getElementById('dsm-dark-mode-custom').textContent, /iframe\[src\^="\/my-app\/"\] \{filter: none !important\}/);
+  assert.match(dm.check('', '', 'a { b: c }').errors[0], /^Make dark, line 1: this box takes selectors only/);
+  assert.equal(dm.check('', '', '.ok\n/* note */').errors.length, 0);
+  assert.equal(dm.saveRules('', '', 'a{'), false); assert.equal(dm.saveRules('', '', '.mine'), true);
+  assert.match(doc.getElementById('dsm-dark-mode-custom').textContent, /\.mine \{filter: none !important\}/);
+  assert.equal(dm.settings().dark, '.mine');
+});

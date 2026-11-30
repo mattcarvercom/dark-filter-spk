@@ -25,7 +25,7 @@
     function isDsmFrame(frame) { var s = frame.getAttribute("src") || ""; return s.indexOf("/webman/") === 0 || /^https:\/\/[a-z.]*synology\.com\//i.test(s); }
     dm.isDsmFrame = isDsmFrame;
     function frameLoaded(frame) {
-        if (!dm.on || !isDsmFrame(frame)) { return; }
+        if (!dm.on || !themed(frame)) { return; }
         quiet(function () { var d = frame.contentDocument; if (d && d.location.origin === location.origin) { addTo(d, "dark-frame.css"); } });
     }
     function watchFrames() {
@@ -68,11 +68,11 @@
         parts.push(cur); return parts;
     }
     // One selector per line (commas also work). A trailing empty { } is accepted, so ".a > .b { }" can be pasted as it is.
-    dm.parseKeep = function (text) {
+    dm.parseKeep = function (text, label) {
         var out = {selectors: [], errors: []};
         if (/\/\*/.test(noComments(text))) { out.errors.push("A comment is not closed: add */ at its end."); return out; }
         noComments(text).split(/\n/).forEach(function (line, i) {
-            var where = "Line " + (i + 1) + ": ";
+            var where = (label ? label + ", line " : "Line ") + (i + 1) + ": ";
             line = line.replace(/\{\s*\}\s*$/, "");
             if (/[{}]/.test(line)) { out.errors.push(where + "this box takes selectors only. Put declarations in Custom CSS."); return; }
             splitTop(line).forEach(function (part) {
@@ -86,19 +86,23 @@
         });
         return out;
     };
-    dm.rulesCss = function (keepText, css) {
+    // "dark": selectors that get the theme even where it leaves them alone (the theme's own put-back is switched off for them)
+    dm.rulesCss = function (keepText, css, darkText) {
         var keep = dm.parseKeep(keepText), parts = keep.selectors.map(function (s) {
             return s + " {" + KEEP + "}\n" + s + " img, " + s + " video, " + s + " canvas {filter: none}";
         });
+        dm.parseKeep(darkText, "Make dark").selectors.forEach(function (s) { parts.push(s + " {filter: none !important}"); });
         if (css && String(css).trim()) { parts.push(String(css).slice(0, LIMITS.css)); }
         return parts.join("\n");
     };
     // Gentle checks to nudge toward proper use. Errors stop Apply; warnings only say what the browser will probably ignore.
-    dm.check = function (keepText, css) {
-        var out = {errors: [], warnings: []}, keep = dm.parseKeep(keepText);
-        keep.errors.forEach(function (e) { out.errors.push(e); });
-        keep.selectors.forEach(function (s) {
-            try { if (document.querySelector) { document.querySelector(s); } } catch (e) { out.errors.push("\"" + s + "\" is not a valid selector."); }
+    dm.check = function (keepText, css, darkText) {
+        var out = {errors: [], warnings: []};
+        [dm.parseKeep(keepText), dm.parseKeep(darkText, "Make dark")].forEach(function (list) {
+            list.errors.forEach(function (e) { out.errors.push(e); });
+            list.selectors.forEach(function (s) {
+                try { if (document.querySelector) { document.querySelector(s); } } catch (e) { out.errors.push("\"" + s + "\" is not a valid selector."); }
+            });
         });
         css = String(css || "");
         if (/\/\*/.test(noComments(css))) { out.errors.push("A comment is not closed: add */ at its end."); }
@@ -128,19 +132,23 @@
     }
 
     function get(key, fallback) { var v = quiet(function () { return SYNO.SDS.UserSettings.getProperty("DarkMode", key); }); return v === undefined || v === null ? fallback : v; }
-    dm.settings = function () { return {enabled: get("enabled", true) !== false, keep: String(get("keep", "")), css: String(get("css", ""))}; };
+    dm.settings = function () { return {enabled: get("enabled", true) !== false, keep: String(get("keep", "")), dark: String(get("dark", "")), css: String(get("css", ""))}; };
     dm.store = function (key, value) { quiet(function () { SYNO.SDS.UserSettings.setProperty("DarkMode", key, value); }); };
 
+    // pages in windows that are themed: DSM's own, and any the person listed under "Make dark"
+    var forcedList = "";
+    function themed(frame) { return isDsmFrame(frame) || (forcedList !== "" && quiet(function () { return frame.matches(forcedList); }) === true); }
+    function syncFrames() { eachFrame(function (d, f) { if (themed(f)) { addTo(d, "dark-frame.css"); } else { removeFrom(d); } }); }
+    function useRules(s) { forcedList = dm.parseKeep(s.dark, "Make dark").selectors.join(","); setCustom(document, dm.rulesCss(s.keep, s.css, s.dark)); syncFrames(); }
     dm.apply = function (on) {
         dm.on = !!on;
         if (dm.on) {
-            addTo(document, "dark.css"); watchFrames(); eachFrame(function (d, f) { if (isDsmFrame(f)) { addTo(d, "dark-frame.css"); } });
-            var s = dm.settings(); setCustom(document, dm.rulesCss(s.keep, s.css));
+            addTo(document, "dark.css"); watchFrames(); useRules(dm.settings());
         } else { removeFrom(document); setCustom(document, ""); eachFrame(function (d) { removeFrom(d); }); }
     };
     dm.save = function (on) { dm.store("enabled", !!on); };
     dm.enabled = function () { return dm.settings().enabled; };
-    dm.saveRules = function (keepText, css) { if (dm.check(keepText, css).errors.length) { return false; } dm.store("keep", String(keepText || "")); dm.store("css", String(css || "")); if (dm.on) { setCustom(document, dm.rulesCss(keepText, css)); } return true; };
+    dm.saveRules = function (keepText, css, darkText) { if (dm.check(keepText, css, darkText).errors.length) { return false; } dm.store("keep", String(keepText || "")); dm.store("dark", String(darkText || "")); dm.store("css", String(css || "")); if (dm.on) { useRules({keep: keepText, css: css, dark: darkText}); } return true; };
     dm.start = function () { if (!dm.started) { dm.started = true; dm.apply(dm.enabled()); } };
 })();
 
@@ -173,6 +181,9 @@ Ext.define("SYNO.SDS.DarkMode.MainWindow", {
             '<div style="margin:20px 0 4px"><b>Keep original colors</b></div>' +
             '<div style="opacity:.7;font-size:13px;margin-bottom:6px">CSS selectors, one per line. What they match keeps its normal, light colors. For example <code>.my-panel</code> or <code>#some-id</code>.</div>' +
             '<textarea id="dm-keep" rows="3" spellcheck="false" style="' + box + '"></textarea>' +
+            '<div style="margin:16px 0 4px"><b>Make dark</b></div>' +
+            '<div style="opacity:.7;font-size:13px;margin-bottom:6px">CSS selectors, one per line. What they match gets the dark theme even where it is normally left alone, such as an app\'s own page in a window: <code>iframe[src^="/my-app/"]</code>.</div>' +
+            '<textarea id="dm-dark" rows="3" spellcheck="false" style="' + box + '"></textarea>' +
             '<div style="margin:16px 0 4px"><b>Custom CSS</b></div>' +
             '<div style="opacity:.7;font-size:13px;margin-bottom:6px">Added after the dark theme, on the desktop itself (not inside windows that are pages of their own).</div>' +
             '<textarea id="dm-css" rows="5" spellcheck="false" style="' + box + '"></textarea>' +
@@ -180,29 +191,29 @@ Ext.define("SYNO.SDS.DarkMode.MainWindow", {
             '<button type="button" id="dm-apply" disabled style="padding:6px 18px;border:0;border-radius:6px;background:#1769c9;color:#fff;cursor:pointer">Apply</button>' +
             '<span id="dm-msg" role="status" style="font-size:13px"></span></div></div>';
         this.callParent([Ext.apply({
-            width: 560, height: 640, minWidth: 420, minHeight: 420,
+            width: 560, height: 770, minWidth: 420, minHeight: 420,
             layout: "fit",
             items: [{
                 xtype: "box", autoEl: {tag: "div"}, html: html,
                 listeners: {
                     afterrender: function (b) {
                         var q = function (id) { return b.el.dom.querySelector(id); }, dm = window.DsmDarkMode, s = dm.settings();
-                        var on = q("#dm-on"), keep = q("#dm-keep"), css = q("#dm-css"), msg = q("#dm-msg"), apply = q("#dm-apply");
-                        on.checked = s.enabled; keep.value = s.keep; css.value = s.css;
-                        var saved = {keep: s.keep, css: s.css};
+                        var on = q("#dm-on"), keep = q("#dm-keep"), dark = q("#dm-dark"), css = q("#dm-css"), msg = q("#dm-msg"), apply = q("#dm-apply");
+                        on.checked = s.enabled; keep.value = s.keep; dark.value = s.dark; css.value = s.css;
+                        var saved = {keep: s.keep, dark: s.dark, css: s.css};
                         on.onchange = function () { dm.save(on.checked); dm.apply(on.checked); };   // the switch is live, like a light switch
                         function say(t, color) { msg.textContent = t; msg.style.color = color || "inherit"; }
                         // Apply is only for the two text boxes: enabled when one changed and nothing in them is an error
                         function refresh() {
-                            var r = dm.check(keep.value, css.value), changed = keep.value !== saved.keep || css.value !== saved.css;
+                            var r = dm.check(keep.value, css.value, dark.value), changed = keep.value !== saved.keep || dark.value !== saved.dark || css.value !== saved.css;
                             apply.disabled = !changed || r.errors.length > 0;
                             if (r.errors.length) { say(r.errors[0], "#d9534f"); } else if (r.warnings.length) { say(r.warnings[0], "#e0a020"); } else { say(""); }
                         }
-                        keep.oninput = refresh; css.oninput = refresh;
+                        keep.oninput = refresh; dark.oninput = refresh; css.oninput = refresh;
                         apply.onclick = function () {
-                            if (!dm.saveRules(keep.value, css.value)) { refresh(); return; }
-                            saved = {keep: keep.value, css: css.value}; apply.disabled = true;
-                            var r = dm.check(keep.value, css.value); say(r.warnings.length ? "Applied. " + r.warnings[0] : "Applied.", r.warnings.length ? "#e0a020" : "");
+                            if (!dm.saveRules(keep.value, css.value, dark.value)) { refresh(); return; }
+                            saved = {keep: keep.value, dark: dark.value, css: css.value}; apply.disabled = true;
+                            var r = dm.check(keep.value, css.value, dark.value); say(r.warnings.length ? "Applied. " + r.warnings[0] : "Applied.", r.warnings.length ? "#e0a020" : "");
                         };
                     }
                 }
