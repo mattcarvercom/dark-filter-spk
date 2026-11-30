@@ -121,12 +121,12 @@ Ext.define("SYNO.SDS.DarkMode.MainWindow", {
             '<div style="opacity:.7;font-size:13px;margin-bottom:6px">Added after the dark theme, on the desktop itself (not inside windows that are pages of their own).</div>' +
             '<textarea id="dm-css" rows="5" spellcheck="false" style="' + box + '"></textarea>' +
             '<div style="display:flex;gap:10px;align-items:center;margin-top:14px">' +
-            '<button type="button" id="dm-save" style="padding:6px 18px;border:0;border-radius:6px;background:#1769c9;color:#fff;cursor:pointer">Save</button>' +
+            '<button type="button" id="dm-apply" style="padding:6px 18px;border:0;border-radius:6px;background:#1769c9;color:#fff;cursor:pointer">Apply</button>' +
             '<button type="button" id="dm-reset" style="padding:6px 14px;border:1px solid rgba(128,128,128,.6);border-radius:6px;background:transparent;color:inherit;cursor:pointer">Clear rules</button>' +
             '<span id="dm-msg" role="status" style="font-size:13px"></span></div></div>';
         this.callParent([Ext.apply({
             width: 560, height: 640, minWidth: 420, minHeight: 420,
-            layout: "fit", autoScroll: true,
+            layout: "fit",
             items: [{
                 xtype: "box", autoEl: {tag: "div"}, html: html,
                 listeners: {
@@ -136,10 +136,10 @@ Ext.define("SYNO.SDS.DarkMode.MainWindow", {
                         on.checked = s.enabled; keep.value = s.keep; css.value = s.css;
                         on.onchange = function () { dm.save(on.checked); dm.apply(on.checked); };
                         function say(t, bad) { msg.textContent = t; msg.style.color = bad ? "#d9534f" : "inherit"; }
-                        q("#dm-save").onclick = function () {
+                        q("#dm-apply").onclick = function () {
                             var r = dm.parseKeep(keep.value);
                             if (r.errors.length) { say(r.errors[0], true); return; }
-                            dm.saveRules(keep.value, css.value); say("Saved.");
+                            dm.saveRules(keep.value, css.value); say("Applied.");
                         };
                         q("#dm-reset").onclick = function () { keep.value = ""; css.value = ""; dm.saveRules("", ""); say("Rules cleared."); };
                     }
