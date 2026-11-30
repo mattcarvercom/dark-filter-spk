@@ -53,15 +53,33 @@
     // selector lines to {selectors: [...], errors: [...]}; anything that could end the rule or start another is refused
     // /* comments */ are allowed in both boxes; they are blanked out but keep their line breaks so line numbers stay right
     function noComments(text) { return String(text || "").replace(/\/\*[\s\S]*?\*\//g, function (m) { return m.replace(/[^\n]/g, ""); }); }
+    // split on commas that are not inside (...), [...] or quotes, so :is(a, b) stays one selector
+    function splitTop(line) {
+        var parts = [], depth = 0, q = "", cur = "";
+        for (var i = 0; i < line.length; i++) {
+            var ch = line.charAt(i);
+            if (q) { if (ch === "\\") { cur += ch + line.charAt(++i); continue; } if (ch === q) { q = ""; } }
+            else if (ch === "\"" || ch === "'") { q = ch; }
+            else if (ch === "(" || ch === "[") { depth++; }
+            else if (ch === ")" || ch === "]") { depth = Math.max(0, depth - 1); }
+            else if (ch === "," && !depth) { parts.push(cur); cur = ""; continue; }
+            cur += ch;
+        }
+        parts.push(cur); return parts;
+    }
+    // One selector per line (commas also work). A trailing empty { } is accepted, so ".a > .b { }" can be pasted as it is.
     dm.parseKeep = function (text) {
         var out = {selectors: [], errors: []};
         if (/\/\*/.test(noComments(text))) { out.errors.push("A comment is not closed: add */ at its end."); return out; }
         noComments(text).split(/\n/).forEach(function (line, i) {
-            line.split(",").forEach(function (part) {
+            var where = "Line " + (i + 1) + ": ";
+            line = line.replace(/\{\s*\}\s*$/, "");
+            if (/[{}]/.test(line)) { out.errors.push(where + "this box takes selectors only. Put declarations in Custom CSS."); return; }
+            splitTop(line).forEach(function (part) {
                 var s = part.trim();
                 if (!s) { return; }
-                if (s.length > LIMITS.selector) { out.errors.push("Line " + (i + 1) + ": too long."); }
-                else if (/[{};<@\\]/.test(s)) { out.errors.push("Line " + (i + 1) + ": not a plain selector."); }
+                if (s.length > LIMITS.selector) { out.errors.push(where + "too long."); }
+                else if (/[;<]/.test(s) || s.charAt(0) === "@") { out.errors.push(where + "\"" + s.slice(0, 40) + "\" is not a selector."); }
                 else if (out.selectors.length >= LIMITS.rules) { out.errors.push("At most " + LIMITS.rules + " selectors."); }
                 else { out.selectors.push(s); }
             });

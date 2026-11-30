@@ -39,7 +39,7 @@ test('keep-original-color rules: plain selectors become rules, anything that cou
   const { ctx } = fakeDesktop({}), dm = ctx.DsmDarkMode;
   const ok = dm.parseKeep('.my-panel\n#some-id > .child\n\n a, b ');
   assert.equal(JSON.stringify(ok.selectors), JSON.stringify(['.my-panel', '#some-id > .child', 'a', 'b'])); assert.equal(ok.errors.length, 0);
-  for (const bad of ['a{color:red}', 'a;b', '</style><script>', '@import "x"', 'a\\b', 'x'.repeat(201)]) assert.equal(dm.parseKeep(bad).selectors.length, 0, bad), assert.ok(dm.parseKeep(bad).errors.length, bad);
+  for (const bad of ['a{color:red}', 'a;b', '</style><script>', '@import "x"', 'x'.repeat(201)]) assert.equal(dm.parseKeep(bad).selectors.length, 0, bad), assert.ok(dm.parseKeep(bad).errors.length, bad);
   assert.equal(dm.parseKeep(Array.from({ length: 60 }, (_, i) => '.s' + i).join('\n')).selectors.length, 50, 'at most 50');
   const css = dm.rulesCss('.my-panel', 'body { outline: 0 }');
   assert.match(css, /\.my-panel \{filter: invert\(1\) hue-rotate\(180deg\)\}/); assert.match(css, /\.my-panel img, \.my-panel video, \.my-panel canvas \{filter: none\}/); assert.match(css, /body \{ outline: 0 \}$/);
@@ -100,4 +100,12 @@ test('comments are allowed in both boxes; an unclosed one is an error', () => {
   assert.equal(JSON.stringify(k.selectors), JSON.stringify(['.a', '.b'])); assert.equal(k.errors.length, 0);
   assert.equal(dm.check('/* only a comment */', '/* note */').errors.length, 0);
   assert.ok(dm.check('/* never closed\n.a', '').errors.length); assert.ok(dm.check('', 'a { b: c } /* open').errors.length);
+});
+
+test('keep box: a pasted rule skeleton works, declarations get a helpful message, commas inside :is() are kept', () => {
+  const { ctx } = fakeDesktop({}), dm = ctx.DsmDarkMode;
+  const ok = dm.parseKeep('.outer > .inner { }\n.a:is(.b, .c), .d\n.e\\:f');
+  assert.equal(JSON.stringify(ok.selectors), JSON.stringify(['.outer > .inner', '.a:is(.b, .c)', '.d', '.e\\:f'])); assert.equal(ok.errors.length, 0);
+  const bad = dm.parseKeep('.a { color: red }');
+  assert.match(bad.errors[0], /Line 1: this box takes selectors only\. Put declarations in Custom CSS\./);
 });
