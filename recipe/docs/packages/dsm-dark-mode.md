@@ -19,7 +19,7 @@ A dark theme for the DSM 7 desktop. Windows and text turn dark; pictures, icons,
 
 After installing (leave **Run after installation** ticked) reload the DSM page. The theme is on by default. Open **Dark Mode** from the main menu to change it:
 
-- **Dark mode:** a slide switch for your own account, applied at once without a reload.
+- **Dark mode:** Off, On (the default) or Follow browser, for your own account, applied at once without a reload. Follow browser goes dark or light with your browser's own dark setting (or the system's).
 - **Keep original colors:** CSS selectors, one per line, whose elements keep their normal light colors.
 - **Make dark:** CSS selectors, one per line, that get the theme even where it is normally left alone, for example another package's own page in a window (`iframe[src^="/my-app/"]`).
 - **Custom CSS:** free CSS added after the theme, on the desktop itself.

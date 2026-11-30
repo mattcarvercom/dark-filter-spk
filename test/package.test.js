@@ -15,10 +15,14 @@ test('the app config names classes that the script defines, and the agent starts
   assert.equal(cfg['SYNO.SDS.DarkMode.Agent'].autoLaunch, true); assert.equal(cfg['SYNO.SDS.DarkMode.Agent'].hidden, true);
 });
 
-function fakeDesktop(settings) {
+function fakeDesktop(settings, browser) {
   const mk = () => { const nodes = new Map(); return { getElementById: (id) => nodes.get(id) || null, createElement: () => ({ parentNode: null }), head: { appendChild(n) { n.parentNode = this; nodes.set(n.id, n); }, removeChild(n) { nodes.delete(n.id); } }, body: {}, getElementsByTagName: () => [] }; };
   const doc = mk(), defs = {};
   const ctx = { document: doc, location: { origin: 'https://nas' }, window: null, Ext: { define: (n, c) => { defs[n] = c; }, Component: function () {} }, SYNO: { SDS: { UserSettings: { getProperty: (a, k) => settings[k], setProperty: (a, k, v) => { settings[k] = v; } } } } };
+  if (browser) {   // a browser whose dark setting can be flipped: browser.dark = true/false, then browser.flip()
+    const handlers = [], m = { get matches() { return browser.dark; }, addEventListener: (t, fn) => { if (t === 'change') handlers.push(fn); } };
+    ctx.matchMedia = (q) => { assert.equal(q, '(prefers-color-scheme: dark)'); return m; }; browser.flip = () => handlers.forEach((fn) => fn({ matches: browser.dark }));
+  }
   ctx.window = ctx; vm.createContext(ctx); vm.runInContext(read('dark-mode.js'), ctx);
   return { ctx, doc, defs };
 }
@@ -27,12 +31,14 @@ test('dark by default, off when the person turned it off, and the switch adds an
   let { ctx, doc } = fakeDesktop({}); ctx.DsmDarkMode.start();
   assert.ok(doc.getElementById('dsm-dark-mode'), 'on by default'); assert.match(doc.getElementById('dsm-dark-mode').href, /dark\.css$/);
   ctx.DsmDarkMode.apply(false); assert.equal(doc.getElementById('dsm-dark-mode'), null);
-  ctx.DsmDarkMode.save(false); assert.equal(ctx.DsmDarkMode.enabled(), false);
-  ({ ctx, doc } = fakeDesktop({ enabled: false })); ctx.DsmDarkMode.start(); assert.equal(doc.getElementById('dsm-dark-mode'), null, 'stays light when switched off');
+  ctx.DsmDarkMode.saveMode('off'); assert.equal(ctx.DsmDarkMode.settings().mode, 'off');
+  ({ ctx, doc } = fakeDesktop({ mode: 'off' })); ctx.DsmDarkMode.start(); assert.equal(doc.getElementById('dsm-dark-mode'), null, 'stays light when switched off');
+  ({ ctx, doc } = fakeDesktop({ enabled: false })); assert.equal(ctx.DsmDarkMode.settings().mode, 'off', '0.1.0 saved only an on/off switch: kept as Off');
+  ({ ctx, doc } = fakeDesktop({ enabled: true })); assert.equal(ctx.DsmDarkMode.settings().mode, 'on'); assert.equal(fakeDesktop({ mode: 'bogus' }).ctx.DsmDarkMode.settings().mode, 'on', 'an unknown value is the default');
 });
 
 test('a missing DSM piece never throws', () => {
-  const { ctx } = fakeDesktop({}); ctx.SYNO = {}; assert.doesNotThrow(() => ctx.DsmDarkMode.enabled()); assert.doesNotThrow(() => ctx.DsmDarkMode.save(true));
+  const { ctx } = fakeDesktop({}); ctx.SYNO = {}; assert.doesNotThrow(() => ctx.DsmDarkMode.settings()); assert.doesNotThrow(() => ctx.DsmDarkMode.saveMode('on'));
 });
 
 test('keep-original-color rules: plain selectors become rules, anything that could break out is refused', () => {
@@ -118,4 +124,33 @@ test('"Make dark" selectors switch the put-back off, are checked like the others
   assert.equal(dm.saveRules('', '', 'a{'), false); assert.equal(dm.saveRules('', '', '.mine'), true);
   assert.match(doc.getElementById('dsm-dark-mode-custom').textContent, /\.mine \{filter: none !important\}/);
   assert.equal(dm.settings().dark, '.mine');
+});
+
+test('three modes: Off, On (the default) and Follow browser, where the browser\'s dark setting decides, live', () => {
+  let b = { dark: false }, { ctx, doc } = fakeDesktop({}, b), dm = ctx.DsmDarkMode; dm.start();
+  assert.equal(dm.settings().mode, 'on'); assert.ok(doc.getElementById('dsm-dark-mode'), 'On is the default and ignores the browser');
+  assert.equal(dm.saveMode('auto'), true); assert.equal(doc.getElementById('dsm-dark-mode'), null, 'light browser: light desktop');
+  b.dark = true; b.flip(); assert.match(doc.getElementById('dsm-dark-mode').href, /dark\.css$/, 'the browser went dark: the desktop follows at once');
+  b.dark = false; b.flip(); assert.equal(doc.getElementById('dsm-dark-mode'), null); assert.equal(doc.getElementById('dsm-dark-mode-custom'), null);
+  dm.saveMode('on'); b.dark = false; b.flip(); assert.ok(doc.getElementById('dsm-dark-mode'), 'On: browser changes no longer matter');
+  dm.saveMode('off'); b.dark = true; b.flip(); assert.equal(doc.getElementById('dsm-dark-mode'), null, 'Off: stays light in a dark browser');
+  assert.equal(dm.saveMode('sepia'), false); assert.equal(dm.settings().mode, 'off', 'an unknown mode is refused');
+  ({ ctx, doc } = fakeDesktop({ mode: 'auto' }, { dark: true })); ctx.DsmDarkMode.start(); assert.ok(doc.getElementById('dsm-dark-mode'), 'starts dark in a dark browser');
+  ({ ctx, doc } = fakeDesktop({ mode: 'auto' }, { dark: false })); ctx.DsmDarkMode.start(); assert.equal(doc.getElementById('dsm-dark-mode'), null, 'starts light in a light browser');
+});
+
+test('Follow browser without matchMedia gives the default (dark), and an open settings window is told about changes', () => {
+  const { ctx } = fakeDesktop({ mode: 'auto' }), dm = ctx.DsmDarkMode; dm.start(); assert.equal(dm.on, true);
+  let n = 0; dm.changed.push(() => n++); dm.apply(false); dm.apply(true); assert.equal(n, 2);
+  assert.match(read('dark-mode.js'), /seg\("auto", "Follow browser"\)/);
+});
+
+test('the settings window builds: one three-way control with Off, On and Follow browser, and no leftover pieces', () => {
+  const { ctx, defs } = fakeDesktop({}); let cfg;
+  ctx.Ext.apply = Object.assign; const self = { callParent: (a) => { cfg = a[0]; } };
+  assert.doesNotThrow(() => defs['SYNO.SDS.DarkMode.MainWindow'].constructor.call(self, { appInstance: {} }));
+  const html = cfg.items[0].html;
+  assert.equal((html.match(/name="dm-mode"/g) || []).length, 3);
+  for (const v of ['off', 'on', 'auto']) assert.ok(html.includes(`value="${v}"`), v);
+  assert.match(html, /Follow browser/); assert.match(html, /id="dm-apply" disabled/); assert.doesNotMatch(html, /dm-follow|dm-on"/);
 });

@@ -7,7 +7,7 @@ A dark theme for the **DSM 7 desktop**. Windows and text turn dark; pictures, ic
 > **Preview.** Tested on DSM 7.4 only. DSM has no official dark mode and no theming API, so this works by changing how the page is drawn, and a DSM update can break parts of it. If something looks wrong, turn it off in the Dark Mode app and [open an issue](https://github.com/mattcarvercom/dsm-dark-mode-spk/issues).
 
 - **Per account.** Everyone who signs in to DSM can switch it for themselves. Nothing is changed for other users.
-- **One switch, applied at once.** The slide switch in the Dark Mode app changes the desktop immediately: no reload, and your open windows stay where they are.
+- **Off, On or Follow browser.** One three-way control in the Dark Mode app, applied at once: no reload, and your open windows stay where they are. *On* is the default; *Follow browser* goes dark or light with your browser's or system's own dark setting.
 - **Your own rules** (all per account, applied with the Apply button):
   - **Keep original colors**: CSS selectors whose elements keep their normal light colors.
   - **Make dark**: CSS selectors that get the theme even where it is normally left alone, such as another package's own page in a window.
@@ -28,7 +28,7 @@ Open **Dark Mode** from the DSM main menu.
 
 | Setting | What it does |
 | --- | --- |
-| **Dark mode** (slide switch) | Turns the theme on or off for your account, at once. |
+| **Dark mode** (Off / On / Follow browser) | Off: always light. On (default): always dark. Follow browser: dark when the browser's dark setting (`prefers-color-scheme`) is on, light otherwise, changing at once. Applied at once, for your account. |
 | **Keep original colors** | One CSS selector per line (commas also work). What they match keeps its normal, light colors. A pasted `.a > .b { }` is fine; declarations belong in Custom CSS. |
 | **Make dark** | One CSS selector per line. What they match gets the theme even where it is normally skipped. Example: `iframe[src^="/my-app/"]`. |
 | **Custom CSS** | Added after the theme, on the desktop itself. It does not reach inside windows that are pages of their own. |

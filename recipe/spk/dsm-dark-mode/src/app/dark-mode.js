@@ -132,7 +132,10 @@
     }
 
     function get(key, fallback) { var v = quiet(function () { return SYNO.SDS.UserSettings.getProperty("DarkMode", key); }); return v === undefined || v === null ? fallback : v; }
-    dm.settings = function () { return {enabled: get("enabled", true) !== false, keep: String(get("keep", "")), dark: String(get("dark", "")), css: String(get("css", ""))}; };
+    // mode: "on" (always dark, the default), "off", or "auto" (follow the browser). 0.1.0 saved only an on/off switch ("enabled").
+    var MODES = ["off", "on", "auto"];
+    function savedMode() { var m = get("mode", ""); return MODES.indexOf(m) >= 0 ? m : (get("enabled", true) === false ? "off" : "on"); }
+    dm.settings = function () { return {mode: savedMode(), keep: String(get("keep", "")), dark: String(get("dark", "")), css: String(get("css", ""))}; };
     dm.store = function (key, value) { quiet(function () { SYNO.SDS.UserSettings.setProperty("DarkMode", key, value); }); };
 
     // pages in windows that are themed: DSM's own, and any the person listed under "Make dark"
@@ -140,16 +143,27 @@
     function themed(frame) { return isDsmFrame(frame) || (forcedList !== "" && quiet(function () { return frame.matches(forcedList); }) === true); }
     function syncFrames() { eachFrame(function (d, f) { if (themed(f)) { addTo(d, "dark-frame.css"); } else { removeFrom(d); } }); }
     function useRules(s) { forcedList = dm.parseKeep(s.dark, "Make dark").selectors.join(","); setCustom(document, dm.rulesCss(s.keep, s.css, s.dark)); syncFrames(); }
+    dm.changed = [];   // called after every apply, so an open settings window can show the state
     dm.apply = function (on) {
         dm.on = !!on;
         if (dm.on) {
             addTo(document, "dark.css"); watchFrames(); useRules(dm.settings());
         } else { removeFrom(document); setCustom(document, ""); eachFrame(function (d) { removeFrom(d); }); }
+        dm.changed.forEach(function (fn) { quiet(fn); });
     };
-    dm.save = function (on) { dm.store("enabled", !!on); };
-    dm.enabled = function () { return dm.settings().enabled; };
+    // "auto": the browser's own dark setting (prefers-color-scheme) decides, and the desktop changes at once when the browser or
+    // the system switches. A browser without matchMedia gets the default, dark.
+    function media() { return quiet(function () { return window.matchMedia("(prefers-color-scheme: dark)"); }); }
+    dm.browserDark = function () { var m = media(); return m ? !!m.matches : true; };
+    dm.wanted = function () { var mode = dm.settings().mode; return mode === "auto" ? dm.browserDark() : mode === "on"; };
+    dm.saveMode = function (mode) { if (MODES.indexOf(mode) < 0) { return false; } dm.store("mode", mode); dm.apply(dm.wanted()); return true; };
+    function watchBrowser() {
+        var m = media(), handler = function () { if (dm.settings().mode === "auto") { dm.apply(dm.wanted()); } };
+        if (!m) { return; }
+        if (m.addEventListener) { m.addEventListener("change", handler); } else if (m.addListener) { m.addListener(handler); }
+    }
     dm.saveRules = function (keepText, css, darkText) { if (dm.check(keepText, css, darkText).errors.length) { return false; } dm.store("keep", String(keepText || "")); dm.store("dark", String(darkText || "")); dm.store("css", String(css || "")); if (dm.on) { useRules({keep: keepText, css: css, dark: darkText}); } return true; };
-    dm.start = function () { if (!dm.started) { dm.started = true; dm.apply(dm.enabled()); } };
+    dm.start = function () { if (!dm.started) { dm.started = true; watchBrowser(); dm.apply(dm.wanted()); } };
 })();
 
 Ext.define("SYNO.SDS.DarkMode.Agent", {
@@ -171,34 +185,46 @@ Ext.define("SYNO.SDS.DarkMode.MainWindow", {
     constructor: function (cfg) {
         this.appInstance = cfg.appInstance;   // DSM reads icon/app info from it during construction
         var box = "width:100%;box-sizing:border-box;border:1px solid rgba(128,128,128,.5);border-radius:6px;padding:8px;font:13px/1.4 monospace;background:transparent;color:inherit;resize:vertical";
-        // a slide switch drawn with CSS alone: no icon font, no image, nothing fetched from anywhere
-        var sw = '<style>.dm-sw{position:relative;flex:none;width:40px;height:22px;margin-top:2px}.dm-sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}' +
-            '.dm-sw i{position:absolute;inset:0;border-radius:11px;background:#8a8f98;transition:background .15s;pointer-events:none}.dm-sw i:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .15s}' +
-            '.dm-sw input:checked+i{background:#1769c9}.dm-sw input:checked+i:after{transform:translateX(18px)}.dm-sw input:focus-visible+i{outline:2px solid #5aa6ff;outline-offset:2px}#dm-apply:disabled{opacity:.4;cursor:default}</style>';
-        var html = sw + '<div style="padding:20px 24px;font-size:14px;line-height:1.5">' +
-            '<label style="display:flex;gap:14px;align-items:flex-start;cursor:pointer"><span class="dm-sw"><input type="checkbox" id="dm-on" role="switch"><i></i></span>' +
-            '<span><b>Dark mode</b><br><span style="opacity:.7;font-size:13px">For your account only.</span></span></label>' +
-            '<div style="margin:16px 0 2px"><b>Keep original colors</b> <span style="opacity:.7;font-size:13px">&nbsp;Selectors, one per line, that keep their normal colors.</span></div>' +
-            '<textarea id="dm-keep" rows="3" spellcheck="false" placeholder=".my-panel" style="' + box + '"></textarea>' +
-            '<div style="margin:14px 0 2px"><b>Make dark</b> <span style="opacity:.7;font-size:13px">&nbsp;Selectors, one per line, made dark even where the theme skips them.</span></div>' +
-            '<textarea id="dm-dark" rows="3" spellcheck="false" placeholder="iframe[src^=&quot;/my-app/&quot;]" style="' + box + '"></textarea>' +
-            '<div style="margin:14px 0 2px"><b>Custom CSS</b> <span style="opacity:.7;font-size:13px">&nbsp;Added after the theme, on the desktop itself.</span></div>' +
-            '<textarea id="dm-css" rows="4" spellcheck="false" placeholder="#some-id { opacity: .9; }" style="' + box + '"></textarea>' +
-            '<div style="display:flex;gap:12px;align-items:center;margin-top:14px">' +
+        // Off / On / Follow browser: three radio buttons drawn as one segmented control with CSS alone: no icon font, no image,
+        // nothing fetched from anywhere
+        var seg = function (v, label) { return '<label><input type="radio" name="dm-mode" value="' + v + '"><span>' + label + '</span></label>'; };
+        var sw = '<style>.dm-seg{display:inline-flex;margin:8px 0 6px;border:1px solid rgba(128,128,128,.6);border-radius:8px;overflow:hidden}.dm-seg label{position:relative;cursor:pointer}' +
+            '.dm-seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.dm-seg span{display:block;padding:6px 18px;font-size:13px;border-left:1px solid rgba(128,128,128,.6)}' +
+            '.dm-seg label:first-child span{border-left:0}.dm-seg input:checked+span{background:#1769c9;color:#fff}.dm-seg input:focus-visible+span{outline:2px solid #5aa6ff;outline-offset:-2px}#dm-apply:disabled{opacity:.4;cursor:default}</style>';
+        var html = sw + '<div style="padding:18px 24px;font-size:14px;line-height:1.5">' +
+            '<div><b>Dark mode</b> <span style="opacity:.7;font-size:13px">&nbsp;For your account only.</span></div>' +
+            '<div class="dm-seg" role="radiogroup" aria-label="Dark mode">' + seg("off", "Off") + seg("on", "On") + seg("auto", "Follow browser") + '</div>' +
+            '<div id="dm-state" style="opacity:.7;font-size:13px;margin-bottom:2px"></div>' +
+            '<div style="margin:12px 0 2px"><b>Keep original colors</b> <span style="opacity:.7;font-size:13px">&nbsp;Selectors, one per line, that keep their normal colors.</span></div>' +
+            '<textarea id="dm-keep" rows="2" spellcheck="false" placeholder=".my-panel" style="' + box + '"></textarea>' +
+            '<div style="margin:12px 0 2px"><b>Make dark</b> <span style="opacity:.7;font-size:13px">&nbsp;Selectors, one per line, made dark even where the theme skips them.</span></div>' +
+            '<textarea id="dm-dark" rows="2" spellcheck="false" placeholder="iframe[src^=&quot;/my-app/&quot;]" style="' + box + '"></textarea>' +
+            '<div style="margin:12px 0 2px"><b>Custom CSS</b> <span style="opacity:.7;font-size:13px">&nbsp;Added after the theme, on the desktop itself.</span></div>' +
+            '<textarea id="dm-css" rows="3" spellcheck="false" placeholder="#some-id { opacity: .9; }" style="' + box + '"></textarea>' +
+            '<div style="display:flex;gap:12px;align-items:center;margin-top:12px">' +
             '<button type="button" id="dm-apply" disabled style="padding:6px 18px;border:0;border-radius:6px;background:#1769c9;color:#fff;cursor:pointer">Apply</button>' +
             '<span id="dm-msg" role="status" style="font-size:13px"></span></div></div>';
         this.callParent([Ext.apply({
-            width: 560, height: 640, minWidth: 420, minHeight: 420,
+            width: 560, height: 520, minWidth: 420, minHeight: 420,
             layout: "fit",
             items: [{
                 xtype: "box", autoEl: {tag: "div"}, html: html,
                 listeners: {
                     afterrender: function (b) {
                         var q = function (id) { return b.el.dom.querySelector(id); }, dm = window.DsmDarkMode, s = dm.settings();
-                        var on = q("#dm-on"), keep = q("#dm-keep"), dark = q("#dm-dark"), css = q("#dm-css"), msg = q("#dm-msg"), apply = q("#dm-apply");
-                        on.checked = s.enabled; keep.value = s.keep; dark.value = s.dark; css.value = s.css;
+                        var radios = b.el.dom.querySelectorAll('input[name="dm-mode"]'), keep = q("#dm-keep"), dark = q("#dm-dark"), css = q("#dm-css"), msg = q("#dm-msg"), apply = q("#dm-apply");
+                        keep.value = s.keep; dark.value = s.dark; css.value = s.css;
                         var saved = {keep: s.keep, dark: s.dark, css: s.css};
-                        on.onchange = function () { dm.save(on.checked); dm.apply(on.checked); };   // the switch is live, like a light switch
+                        // the radio shows the saved mode; the line under it says what the desktop does now
+                        var NOTE = {off: "The desktop stays light.", on: "The desktop is always dark.", auto: "Dark when your browser or system is dark. Now: "};
+                        function sync() {
+                            var mode = dm.settings().mode;
+                            Array.prototype.forEach.call(radios, function (r) { r.checked = r.value === mode; });
+                            q("#dm-state").textContent = NOTE[mode] + (mode === "auto" ? (dm.browserDark() ? "dark." : "light.") : "");
+                        }
+                        sync();
+                        dm.changed.push(function () { if (document.body.contains(radios[0])) { sync(); } });
+                        Array.prototype.forEach.call(radios, function (r) { r.onchange = function () { if (r.checked) { dm.saveMode(r.value); sync(); } }; });   // live, like a light switch
                         function say(t, color) { msg.textContent = t; msg.style.color = color || "inherit"; }
                         // Apply is only for the two text boxes: enabled when one changed and nothing in them is an error
                         function refresh() {
