@@ -29,10 +29,11 @@ img:not([class*="x-"]):not([src$="s.gif"]), video, picture, svg image,
 .v-widget-window .v-widget-item { filter: invert(1) hue-rotate(180deg); }
 .v-widget-window .v-widget-item img, .v-widget-window .v-widget-item canvas { filter: invert(1) hue-rotate(180deg); }
 
-/* DSM's drop shadows are black; inverted they would glow white. A light shadow comes out dark after the inversion. */
-.x-window, .v-layout, .x-menu, .x-combo-list, .x-dd-drag-proxy,
+/* DSM's drop shadows are black; inverted they would glow white. A light shadow comes out dark after the inversion. Many windows
+   (File Station, Storage Manager, wizards...) set their own, more specific shadow, so this one has to win with !important. */
+.x-window, .v-layout[class*="layout-window"], .x-menu, .x-combo-list, .x-dd-drag-proxy,
 .x-panel.sds-tray-panel, .x-panel.sds-notify-tray-panel, .x-panel.sds-eject-device-panel, .x-panel.sds-port-disabled-panel {
-  box-shadow: 0 4px 16px 0 rgba(255, 255, 255, .6);
+  box-shadow: 0 4px 16px 0 rgba(255, 255, 255, .6) !important;
 }
 
 /* The Ext toolkit draws many controls (dropdown arrows, tree and tool buttons) as <img class="x-..."> with a sprite background:

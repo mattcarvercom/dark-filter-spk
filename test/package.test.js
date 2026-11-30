@@ -57,7 +57,8 @@ test('the theme restores what DSM draws dark, and does not flip nested restores 
   for (const sel of ['#sds-wallpaper', '.syno-sds-appview', '.taskbar-left-wrapper', '.v-widget-window']) assert.ok(css.includes(sel), sel + ' is restored');
   assert.match(css, /\.syno-sds-appview \.sds-desktop-layout \{ filter: none; \}/);
   assert.match(css, /^body \{ filter: invert/m, 'on body, so the page background DSM paints on html stays as it is');
-  assert.match(css, /box-shadow: 0 4px 16px 0 rgba\(255, 255, 255/, 'light shadows, dark after the inversion (no glow)');
+  assert.match(css, /box-shadow: 0 4px 16px 0 rgba\(255, 255, 255, \.6\) !important/, 'light shadows, dark after the inversion (no glow), winning over windows own shadows');
+  assert.doesNotMatch(css, /^\.x-window, \.v-layout,/m, 'only real windows get a shadow, not inner layouts');
 });
 
 test('checks: errors for what cannot work or is unsafe, nothing for good input, and nothing is saved while there are errors', () => {
