@@ -93,3 +93,11 @@ test('Ext interface images (class x-..., spacer gifs) are not treated as picture
 test('the top-bar overlay shown with a maximized window is given the opposite color so it stays dark', () => {
   assert.match(read('dark.css'), /\.taskbar-wrapper\.gray-overlay \{ background-color: rgba\(255, 255, 255, \.7\); \}/);
 });
+
+test('comments are allowed in both boxes; an unclosed one is an error', () => {
+  const { ctx } = fakeDesktop({}), dm = ctx.DsmDarkMode;
+  const k = dm.parseKeep('/* the panels */\n.a /* inline */\n/* two\nlines */\n.b');
+  assert.equal(JSON.stringify(k.selectors), JSON.stringify(['.a', '.b'])); assert.equal(k.errors.length, 0);
+  assert.equal(dm.check('/* only a comment */', '/* note */').errors.length, 0);
+  assert.ok(dm.check('/* never closed\n.a', '').errors.length); assert.ok(dm.check('', 'a { b: c } /* open').errors.length);
+});

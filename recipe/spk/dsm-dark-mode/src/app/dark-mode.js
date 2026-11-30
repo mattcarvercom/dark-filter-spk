@@ -51,9 +51,12 @@
     var LIMITS = {rules: 50, selector: 200, css: 20000};
     var KEEP = "filter: invert(1) hue-rotate(180deg)";
     // selector lines to {selectors: [...], errors: [...]}; anything that could end the rule or start another is refused
+    // /* comments */ are allowed in both boxes; they are blanked out but keep their line breaks so line numbers stay right
+    function noComments(text) { return String(text || "").replace(/\/\*[\s\S]*?\*\//g, function (m) { return m.replace(/[^\n]/g, ""); }); }
     dm.parseKeep = function (text) {
         var out = {selectors: [], errors: []};
-        String(text || "").split(/\n/).forEach(function (line, i) {
+        if (/\/\*/.test(noComments(text))) { out.errors.push("A comment is not closed: add */ at its end."); return out; }
+        noComments(text).split(/\n/).forEach(function (line, i) {
             line.split(",").forEach(function (part) {
                 var s = part.trim();
                 if (!s) { return; }
@@ -80,10 +83,11 @@
             try { if (document.querySelector) { document.querySelector(s); } } catch (e) { out.errors.push("\"" + s + "\" is not a valid selector."); }
         });
         css = String(css || "");
+        if (/\/\*/.test(noComments(css))) { out.errors.push("A comment is not closed: add */ at its end."); }
         if (css.length > LIMITS.css) { out.errors.push("Custom CSS is too long."); }
         if (/@import|<\/?style|<script/i.test(css)) { out.errors.push("Custom CSS cannot use @import or contain HTML."); }
         if (css.split("{").length !== css.split("}").length) { out.errors.push("Custom CSS has unbalanced { }."); }
-        if (!out.errors.length && css.trim()) {
+        if (!out.errors.length && noComments(css).trim()) {
             try {
                 var st = document.createElement("style"); st.textContent = css; (document.head || document.documentElement).appendChild(st);
                 var rules = st.sheet ? Array.prototype.slice.call(st.sheet.cssRules) : null;
