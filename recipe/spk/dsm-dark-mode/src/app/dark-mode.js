@@ -20,8 +20,12 @@
         var frames = document.getElementsByTagName("iframe");
         for (var i = 0; i < frames.length; i++) { quiet(function () { var d = frames[i].contentDocument; if (d && d.location.origin === location.origin) { fn(d, frames[i]); } }); }
     }
+    // Only pages that are DSM's own (served from /webman/) are themed. Other pages in a window, such as a package's own
+    // page, are left as their authors made them: dark.css switches the inversion off for them.
+    function isDsmFrame(frame) { var s = frame.getAttribute("src") || ""; return s.indexOf("/webman/") === 0 || /^https:\/\/[a-z.]*synology\.com\//i.test(s); }
+    dm.isDsmFrame = isDsmFrame;
     function frameLoaded(frame) {
-        if (!dm.on) { return; }
+        if (!dm.on || !isDsmFrame(frame)) { return; }
         quiet(function () { var d = frame.contentDocument; if (d && d.location.origin === location.origin) { addTo(d, "dark-frame.css"); } });
     }
     function watchFrames() {
@@ -108,7 +112,7 @@
     dm.apply = function (on) {
         dm.on = !!on;
         if (dm.on) {
-            addTo(document, "dark.css"); watchFrames(); eachFrame(function (d) { addTo(d, "dark-frame.css"); });
+            addTo(document, "dark.css"); watchFrames(); eachFrame(function (d, f) { if (isDsmFrame(f)) { addTo(d, "dark-frame.css"); } });
             var s = dm.settings(); setCustom(document, dm.rulesCss(s.keep, s.css));
         } else { removeFrom(document); setCustom(document, ""); eachFrame(function (d) { removeFrom(d); }); }
     };

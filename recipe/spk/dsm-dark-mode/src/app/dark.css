@@ -34,3 +34,6 @@ img, video, canvas, picture, svg image,
 .x-panel.sds-tray-panel, .x-panel.sds-notify-tray-panel, .x-panel.sds-eject-device-panel, .x-panel.sds-port-disabled-panel {
   box-shadow: 0 4px 16px 0 rgba(255, 255, 255, .6);
 }
+
+/* A page that is not DSM's own (a package's own page in a window) was made with its own colors, so it is not inverted. */
+iframe:not([src^="/webman/"]):not([src*="synology.com/"]) { filter: invert(1) hue-rotate(180deg); }

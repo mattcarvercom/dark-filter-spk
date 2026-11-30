@@ -75,3 +75,12 @@ test('the settings window uses no outside resources and Apply starts disabled', 
   assert.doesNotMatch(js, /https?:\/\/|fonts\.googleapis|cdn\./i, 'nothing fetched from a CDN');
   assert.match(js, /id="dm-apply" disabled/);
 });
+
+test('only DSM\'s own pages are themed; a package page in a window keeps its own colors', () => {
+  const { ctx } = fakeDesktop({}), f = (src) => ({ getAttribute: () => src });
+  assert.equal(ctx.DsmDarkMode.isDsmFrame(f('/webman/3rdparty/x/a.html')), true);
+  assert.equal(ctx.DsmDarkMode.isDsmFrame(f('https://help.synology.com/cgi/kb/?a=1')), true);
+  assert.equal(ctx.DsmDarkMode.isDsmFrame(f('/custom-shortcuts/#t=1')), false);
+  assert.equal(ctx.DsmDarkMode.isDsmFrame(f('about:blank')), false);
+  assert.match(read('dark.css'), /iframe:not\(\[src\^="\/webman\/"\]\)/);
+});
