@@ -68,6 +68,32 @@
         if (css && String(css).trim()) { parts.push(String(css).slice(0, LIMITS.css)); }
         return parts.join("\n");
     };
+    // Gentle checks to nudge toward proper use. Errors stop Apply; warnings only say what the browser will probably ignore.
+    dm.check = function (keepText, css) {
+        var out = {errors: [], warnings: []}, keep = dm.parseKeep(keepText);
+        keep.errors.forEach(function (e) { out.errors.push(e); });
+        keep.selectors.forEach(function (s) {
+            try { if (document.querySelector) { document.querySelector(s); } } catch (e) { out.errors.push("\"" + s + "\" is not a valid selector."); }
+        });
+        css = String(css || "");
+        if (css.length > LIMITS.css) { out.errors.push("Custom CSS is too long."); }
+        if (/@import|<\/?style|<script/i.test(css)) { out.errors.push("Custom CSS cannot use @import or contain HTML."); }
+        if (css.split("{").length !== css.split("}").length) { out.errors.push("Custom CSS has unbalanced { }."); }
+        if (!out.errors.length && css.trim()) {
+            try {
+                var st = document.createElement("style"); st.textContent = css; (document.head || document.documentElement).appendChild(st);
+                var rules = st.sheet ? Array.prototype.slice.call(st.sheet.cssRules) : null;
+                if (rules) {
+                    if (!rules.length) { out.warnings.push("No rule in the custom CSS was understood."); }
+                    var written = (css.replace(/\/\*[\s\S]*?\*\//g, "").match(/[^{};]+:[^{};]+(?=[;}])/g) || []).length, kept = 0;
+                    rules.forEach(function (r) { kept += r.style ? r.style.length : 0; });
+                    if (written > kept) { out.warnings.push("The browser ignored some declarations (a property or value it does not know)."); }
+                }
+                st.parentNode.removeChild(st);
+            } catch (e) { /* cannot check here: no warning */ }
+        }
+        return out;
+    };
     function setCustom(doc, css) {
         var s = doc.getElementById(ID + "-custom");
         if (!css) { if (s) { s.parentNode.removeChild(s); } return; }
@@ -88,7 +114,7 @@
     };
     dm.save = function (on) { dm.store("enabled", !!on); };
     dm.enabled = function () { return dm.settings().enabled; };
-    dm.saveRules = function (keepText, css) { dm.store("keep", String(keepText || "")); dm.store("css", String(css || "")); if (dm.on) { setCustom(document, dm.rulesCss(keepText, css)); } };
+    dm.saveRules = function (keepText, css) { if (dm.check(keepText, css).errors.length) { return false; } dm.store("keep", String(keepText || "")); dm.store("css", String(css || "")); if (dm.on) { setCustom(document, dm.rulesCss(keepText, css)); } return true; };
     dm.start = function () { if (!dm.started) { dm.started = true; dm.apply(dm.enabled()); } };
 })();
 
@@ -111,8 +137,12 @@ Ext.define("SYNO.SDS.DarkMode.MainWindow", {
     constructor: function (cfg) {
         this.appInstance = cfg.appInstance;   // DSM reads icon/app info from it during construction
         var box = "width:100%;box-sizing:border-box;border:1px solid rgba(128,128,128,.5);border-radius:6px;padding:8px;font:13px/1.4 monospace;background:transparent;color:inherit;resize:vertical";
-        var html = '<div style="padding:20px 24px;font-size:14px;line-height:1.5">' +
-            '<label style="display:flex;gap:12px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="dm-on" style="margin-top:3px;cursor:pointer">' +
+        // a slide switch drawn with CSS alone: no icon font, no image, nothing fetched from anywhere
+        var sw = '<style>.dm-sw{position:relative;flex:none;width:40px;height:22px;margin-top:2px}.dm-sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}' +
+            '.dm-sw i{position:absolute;inset:0;border-radius:11px;background:#8a8f98;transition:background .15s;pointer-events:none}.dm-sw i:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .15s}' +
+            '.dm-sw input:checked+i{background:#1769c9}.dm-sw input:checked+i:after{transform:translateX(18px)}.dm-sw input:focus-visible+i{outline:2px solid #5aa6ff;outline-offset:2px}#dm-apply:disabled{opacity:.4;cursor:default}</style>';
+        var html = sw + '<div style="padding:20px 24px;font-size:14px;line-height:1.5">' +
+            '<label style="display:flex;gap:14px;align-items:flex-start;cursor:pointer"><span class="dm-sw"><input type="checkbox" id="dm-on" role="switch"><i></i></span>' +
             '<span><b>Dark mode</b><br><span style="opacity:.7">For your account only. It changes how the DSM desktop looks, nothing else.</span></span></label>' +
             '<div style="margin:20px 0 4px"><b>Keep original colors</b></div>' +
             '<div style="opacity:.7;font-size:13px;margin-bottom:6px">CSS selectors, one per line. What they match keeps its normal, light colors. For example <code>.my-panel</code> or <code>#some-id</code>.</div>' +
@@ -120,9 +150,8 @@ Ext.define("SYNO.SDS.DarkMode.MainWindow", {
             '<div style="margin:16px 0 4px"><b>Custom CSS</b></div>' +
             '<div style="opacity:.7;font-size:13px;margin-bottom:6px">Added after the dark theme, on the desktop itself (not inside windows that are pages of their own).</div>' +
             '<textarea id="dm-css" rows="5" spellcheck="false" style="' + box + '"></textarea>' +
-            '<div style="display:flex;gap:10px;align-items:center;margin-top:14px">' +
-            '<button type="button" id="dm-apply" style="padding:6px 18px;border:0;border-radius:6px;background:#1769c9;color:#fff;cursor:pointer">Apply</button>' +
-            '<button type="button" id="dm-reset" style="padding:6px 14px;border:1px solid rgba(128,128,128,.6);border-radius:6px;background:transparent;color:inherit;cursor:pointer">Clear rules</button>' +
+            '<div style="display:flex;gap:12px;align-items:center;margin-top:14px">' +
+            '<button type="button" id="dm-apply" disabled style="padding:6px 18px;border:0;border-radius:6px;background:#1769c9;color:#fff;cursor:pointer">Apply</button>' +
             '<span id="dm-msg" role="status" style="font-size:13px"></span></div></div>';
         this.callParent([Ext.apply({
             width: 560, height: 640, minWidth: 420, minHeight: 420,
@@ -132,16 +161,23 @@ Ext.define("SYNO.SDS.DarkMode.MainWindow", {
                 listeners: {
                     afterrender: function (b) {
                         var q = function (id) { return b.el.dom.querySelector(id); }, dm = window.DsmDarkMode, s = dm.settings();
-                        var on = q("#dm-on"), keep = q("#dm-keep"), css = q("#dm-css"), msg = q("#dm-msg");
+                        var on = q("#dm-on"), keep = q("#dm-keep"), css = q("#dm-css"), msg = q("#dm-msg"), apply = q("#dm-apply");
                         on.checked = s.enabled; keep.value = s.keep; css.value = s.css;
-                        on.onchange = function () { dm.save(on.checked); dm.apply(on.checked); };
-                        function say(t, bad) { msg.textContent = t; msg.style.color = bad ? "#d9534f" : "inherit"; }
-                        q("#dm-apply").onclick = function () {
-                            var r = dm.parseKeep(keep.value);
-                            if (r.errors.length) { say(r.errors[0], true); return; }
-                            dm.saveRules(keep.value, css.value); say("Applied.");
+                        var saved = {keep: s.keep, css: s.css};
+                        on.onchange = function () { dm.save(on.checked); dm.apply(on.checked); };   // the switch is live, like a light switch
+                        function say(t, color) { msg.textContent = t; msg.style.color = color || "inherit"; }
+                        // Apply is only for the two text boxes: enabled when one changed and nothing in them is an error
+                        function refresh() {
+                            var r = dm.check(keep.value, css.value), changed = keep.value !== saved.keep || css.value !== saved.css;
+                            apply.disabled = !changed || r.errors.length > 0;
+                            if (r.errors.length) { say(r.errors[0], "#d9534f"); } else if (r.warnings.length) { say(r.warnings[0], "#e0a020"); } else { say(""); }
+                        }
+                        keep.oninput = refresh; css.oninput = refresh;
+                        apply.onclick = function () {
+                            if (!dm.saveRules(keep.value, css.value)) { refresh(); return; }
+                            saved = {keep: keep.value, css: css.value}; apply.disabled = true;
+                            var r = dm.check(keep.value, css.value); say(r.warnings.length ? "Applied. " + r.warnings[0] : "Applied.", r.warnings.length ? "#e0a020" : "");
                         };
-                        q("#dm-reset").onclick = function () { keep.value = ""; css.value = ""; dm.saveRules("", ""); say("Rules cleared."); };
                     }
                 }
             }]

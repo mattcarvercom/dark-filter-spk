@@ -59,3 +59,19 @@ test('the theme restores what DSM draws dark, and does not flip nested restores 
   assert.match(css, /^body \{ filter: invert/m, 'on body, so the page background DSM paints on html stays as it is');
   assert.match(css, /box-shadow: 0 4px 16px 0 rgba\(255, 255, 255/, 'light shadows, dark after the inversion (no glow)');
 });
+
+test('checks: errors for what cannot work or is unsafe, nothing for good input, and nothing is saved while there are errors', () => {
+  const { ctx } = fakeDesktop({}), dm = ctx.DsmDarkMode;
+  assert.equal(dm.check('.a\n#b', 'x { color: red }').errors.length, 0);
+  assert.ok(dm.check('', 'x { color: red').errors.length, 'unbalanced braces');
+  assert.ok(dm.check('', '@import url(//evil/x.css);').errors.length, '@import would fetch from elsewhere');
+  assert.ok(dm.check('', '</style><script>').errors.length, 'no HTML');
+  assert.ok(dm.check('a{b}', '').errors.length, 'braces in a selector line');
+  assert.equal(dm.saveRules('', 'x {'), false); assert.equal(dm.saveRules('.a', 'x { color: red }'), true);
+});
+
+test('the settings window uses no outside resources and Apply starts disabled', () => {
+  const js = read('dark-mode.js');
+  assert.doesNotMatch(js, /https?:\/\/|fonts\.googleapis|cdn\./i, 'nothing fetched from a CDN');
+  assert.match(js, /id="dm-apply" disabled/);
+});
