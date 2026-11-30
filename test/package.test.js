@@ -154,3 +154,10 @@ test('the settings window builds: one three-way control with Off, On and Follow 
   for (const v of ['off', 'on', 'auto']) assert.ok(html.includes(`value="${v}"`), v);
   assert.match(html, /Follow browser/); assert.match(html, /id="dm-apply" disabled/); assert.doesNotMatch(html, /dm-follow|dm-on"/);
 });
+
+test('widget cards: pictures are put back but charts (canvas) are darkened with their card', () => {
+  const css = fs.readFileSync(path.join(APP, 'dark.css'), 'utf8');
+  assert.match(css, /\.v-widget-window \.v-widget-item \{ filter: invert\(1\) hue-rotate\(180deg\); \}/);
+  assert.match(css, /\.v-widget-window \.v-widget-item img \{ filter: invert\(1\) hue-rotate\(180deg\); \}/);
+  assert.doesNotMatch(css, /\.v-widget-item canvas/, 'a canvas inside a widget card must not be inverted a second time (it came out white)');
+});

@@ -27,7 +27,9 @@ img:not([class*="x-"]):not([src$="s.gif"]), video, picture, svg image,
 
 /* the widget panel is dark glass with light cards: the glass is kept, the cards on it are darkened, and their pictures kept */
 .v-widget-window .v-widget-item { filter: invert(1) hue-rotate(180deg); }
-.v-widget-window .v-widget-item img, .v-widget-window .v-widget-item canvas { filter: invert(1) hue-rotate(180deg); }
+/* Only pictures are put back. A canvas inside a card is a chart drawn on a light background (Resource Monitor's network graph), so it
+   is darkened with its card: inverting it again here turned it back to white. */
+.v-widget-window .v-widget-item img { filter: invert(1) hue-rotate(180deg); }
 
 /* DSM's drop shadows are black; inverted they would glow white. A light shadow comes out dark after the inversion. Many windows
    (File Station, Storage Manager, wizards...) set their own, more specific shadow, so this one has to win with !important. */
