@@ -177,21 +177,18 @@ Ext.define("SYNO.SDS.DarkMode.MainWindow", {
             '.dm-sw input:checked+i{background:#1769c9}.dm-sw input:checked+i:after{transform:translateX(18px)}.dm-sw input:focus-visible+i{outline:2px solid #5aa6ff;outline-offset:2px}#dm-apply:disabled{opacity:.4;cursor:default}</style>';
         var html = sw + '<div style="padding:20px 24px;font-size:14px;line-height:1.5">' +
             '<label style="display:flex;gap:14px;align-items:flex-start;cursor:pointer"><span class="dm-sw"><input type="checkbox" id="dm-on" role="switch"><i></i></span>' +
-            '<span><b>Dark mode</b><br><span style="opacity:.7">For your account only. It changes how the DSM desktop looks, nothing else.</span></span></label>' +
-            '<div style="margin:20px 0 4px"><b>Keep original colors</b></div>' +
-            '<div style="opacity:.7;font-size:13px;margin-bottom:6px">CSS selectors, one per line. What they match keeps its normal, light colors. For example <code>.my-panel</code> or <code>#some-id</code>.</div>' +
-            '<textarea id="dm-keep" rows="3" spellcheck="false" style="' + box + '"></textarea>' +
-            '<div style="margin:16px 0 4px"><b>Make dark</b></div>' +
-            '<div style="opacity:.7;font-size:13px;margin-bottom:6px">CSS selectors, one per line. What they match gets the dark theme even where it is normally left alone, such as an app\'s own page in a window: <code>iframe[src^="/my-app/"]</code>.</div>' +
-            '<textarea id="dm-dark" rows="3" spellcheck="false" style="' + box + '"></textarea>' +
-            '<div style="margin:16px 0 4px"><b>Custom CSS</b></div>' +
-            '<div style="opacity:.7;font-size:13px;margin-bottom:6px">Added after the dark theme, on the desktop itself (not inside windows that are pages of their own).</div>' +
-            '<textarea id="dm-css" rows="5" spellcheck="false" style="' + box + '"></textarea>' +
+            '<span><b>Dark mode</b><br><span style="opacity:.7;font-size:13px">For your account only.</span></span></label>' +
+            '<div style="margin:16px 0 2px"><b>Keep original colors</b> <span style="opacity:.7;font-size:13px">&nbsp;Selectors, one per line, that keep their normal colors.</span></div>' +
+            '<textarea id="dm-keep" rows="3" spellcheck="false" placeholder=".my-panel" style="' + box + '"></textarea>' +
+            '<div style="margin:14px 0 2px"><b>Make dark</b> <span style="opacity:.7;font-size:13px">&nbsp;Selectors, one per line, made dark even where the theme skips them.</span></div>' +
+            '<textarea id="dm-dark" rows="3" spellcheck="false" placeholder="iframe[src^=&quot;/my-app/&quot;]" style="' + box + '"></textarea>' +
+            '<div style="margin:14px 0 2px"><b>Custom CSS</b> <span style="opacity:.7;font-size:13px">&nbsp;Added after the theme, on the desktop itself.</span></div>' +
+            '<textarea id="dm-css" rows="4" spellcheck="false" placeholder="#some-id { opacity: .9; }" style="' + box + '"></textarea>' +
             '<div style="display:flex;gap:12px;align-items:center;margin-top:14px">' +
             '<button type="button" id="dm-apply" disabled style="padding:6px 18px;border:0;border-radius:6px;background:#1769c9;color:#fff;cursor:pointer">Apply</button>' +
             '<span id="dm-msg" role="status" style="font-size:13px"></span></div></div>';
         this.callParent([Ext.apply({
-            width: 560, height: 770, minWidth: 420, minHeight: 420,
+            width: 560, height: 640, minWidth: 420, minHeight: 420,
             layout: "fit",
             items: [{
                 xtype: "box", autoEl: {tag: "div"}, html: html,
