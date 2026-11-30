@@ -1,0 +1,26 @@
+/* Dark Mode for the DSM desktop.
+ *
+ * The whole desktop is inverted (white becomes black, and hue-rotate turns the colors back to roughly their own hue), then the
+ * parts that should keep their real colors are inverted a second time: pictures, the wallpaper, and the bars and panels that
+ * DSM already draws dark. Windows that are separate pages (such as Custom Shortcuts) are inside the inverted page, so they
+ * follow along; dark-frame.css re-inverts the pictures inside them.
+ */
+/* on body, not on html: DSM paints its own background picture on html, and that one must stay as it is */
+body { filter: invert(1) hue-rotate(180deg); }
+
+img, video, canvas, picture, svg image,
+#sds-wallpaper, .sds-desktop-layout,
+.taskbar-left-wrapper, .taskbar-buttons-wrapper, .tray-container, .v-widget-window {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* inside a part that was already restored as a whole, pictures stay as they are */
+#sds-wallpaper img, .sds-desktop-layout img,
+.taskbar-left-wrapper img, .taskbar-buttons-wrapper img, .tray-container img, .v-widget-window img,
+.taskbar-left-wrapper canvas, .taskbar-buttons-wrapper canvas, .tray-container canvas, .v-widget-window canvas {
+  filter: none;
+}
+
+/* the widget panel is dark glass with light cards: the glass is kept, the cards on it are darkened, and their pictures kept */
+.v-widget-window .v-widget-item { filter: invert(1) hue-rotate(180deg); }
+.v-widget-window .v-widget-item img, .v-widget-window .v-widget-item canvas { filter: invert(1) hue-rotate(180deg); }
