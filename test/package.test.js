@@ -34,3 +34,28 @@ test('dark by default, off when the person turned it off, and the switch adds an
 test('a missing DSM piece never throws', () => {
   const { ctx } = fakeDesktop({}); ctx.SYNO = {}; assert.doesNotThrow(() => ctx.DsmDarkMode.enabled()); assert.doesNotThrow(() => ctx.DsmDarkMode.save(true));
 });
+
+test('keep-original-color rules: plain selectors become rules, anything that could break out is refused', () => {
+  const { ctx } = fakeDesktop({}), dm = ctx.DsmDarkMode;
+  const ok = dm.parseKeep('.my-panel\n#some-id > .child\n\n a, b ');
+  assert.equal(JSON.stringify(ok.selectors), JSON.stringify(['.my-panel', '#some-id > .child', 'a', 'b'])); assert.equal(ok.errors.length, 0);
+  for (const bad of ['a{color:red}', 'a;b', '</style><script>', '@import "x"', 'a\\b', 'x'.repeat(201)]) assert.equal(dm.parseKeep(bad).selectors.length, 0, bad), assert.ok(dm.parseKeep(bad).errors.length, bad);
+  assert.equal(dm.parseKeep(Array.from({ length: 60 }, (_, i) => '.s' + i).join('\n')).selectors.length, 50, 'at most 50');
+  const css = dm.rulesCss('.my-panel', 'body { outline: 0 }');
+  assert.match(css, /\.my-panel \{filter: invert\(1\) hue-rotate\(180deg\)\}/); assert.match(css, /\.my-panel img, \.my-panel video, \.my-panel canvas \{filter: none\}/); assert.match(css, /body \{ outline: 0 \}$/);
+});
+
+test('custom rules are applied with the theme, saved per person, and removed when it is turned off', () => {
+  const { ctx, doc } = fakeDesktop({ keep: '.x', css: 'a{b:c}' }); ctx.DsmDarkMode.start();
+  assert.match(doc.getElementById('dsm-dark-mode-custom').textContent, /\.x \{filter/); assert.match(doc.getElementById('dsm-dark-mode-custom').textContent, /a\{b:c\}/);
+  ctx.DsmDarkMode.saveRules('.y', ''); assert.match(doc.getElementById('dsm-dark-mode-custom').textContent, /\.y \{filter/); assert.doesNotMatch(doc.getElementById('dsm-dark-mode-custom').textContent, /a\{b:c\}/);
+  ctx.DsmDarkMode.apply(false); assert.equal(doc.getElementById('dsm-dark-mode-custom'), null);
+});
+
+test('the theme restores what DSM draws dark, and does not flip nested restores back', () => {
+  const css = read('dark.css');
+  for (const sel of ['#sds-wallpaper', '.syno-sds-appview', '.taskbar-left-wrapper', '.v-widget-window']) assert.ok(css.includes(sel), sel + ' is restored');
+  assert.match(css, /\.syno-sds-appview \.sds-desktop-layout \{ filter: none; \}/);
+  assert.match(css, /^body \{ filter: invert/m, 'on body, so the page background DSM paints on html stays as it is');
+  assert.match(css, /box-shadow: 0 4px 16px 0 rgba\(255, 255, 255/, 'light shadows, dark after the inversion (no glow)');
+});
