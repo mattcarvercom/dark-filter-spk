@@ -8,7 +8,7 @@
 /* on body, not on html: DSM paints its own background picture on html, and that one must stay as it is */
 body { filter: invert(1) hue-rotate(180deg); }
 
-img, video, canvas, picture, svg image,
+img, video, picture, svg image,
 #sds-wallpaper, .sds-desktop-layout, .syno-sds-appview,
 .taskbar-left-wrapper, .taskbar-buttons-wrapper, .tray-container, .v-widget-window {
   filter: invert(1) hue-rotate(180deg);
@@ -34,6 +34,9 @@ img, video, canvas, picture, svg image,
 .x-panel.sds-tray-panel, .x-panel.sds-notify-tray-panel, .x-panel.sds-eject-device-panel, .x-panel.sds-port-disabled-panel {
   box-shadow: 0 4px 16px 0 rgba(255, 255, 255, .6);
 }
+
+/* Canvases are charts (Resource Monitor and others) and are drawn on light backgrounds: they are inverted with everything else,
+   so they come out dark. Pictures (img, video) are the ones put back. */
 
 /* A page that is not DSM's own (a package's own page in a window) was made with its own colors, so it is not inverted. */
 iframe:not([src^="/webman/"]):not([src*="synology.com/"]) { filter: invert(1) hue-rotate(180deg); }
