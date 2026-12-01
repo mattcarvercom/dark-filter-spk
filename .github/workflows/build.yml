@@ -2,7 +2,7 @@ name: build
 
 # Runs the tests, then builds the SPK with SynoCommunity's own spksrc toolchain from the recipe in recipe/ (the same
 # files that are proposed upstream). Pushing a tag like v0.1.0-1 (= SPK_VERS-SPK_REV in
-# recipe/spk/dsm-dark-mode/Makefile) also publishes a GitHub release.
+# recipe/spk/dsm-dark-filter/Makefile) also publishes a GitHub release.
 on:
   push:
     branches: [main]
@@ -35,28 +35,28 @@ jobs:
       - name: The tag must match the recipe version
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
-          vers=$(sed -n 's/^SPK_VERS *= *//p' recipe/spk/dsm-dark-mode/Makefile)
-          rev=$(sed -n 's/^SPK_REV *= *//p' recipe/spk/dsm-dark-mode/Makefile)
+          vers=$(sed -n 's/^SPK_VERS *= *//p' recipe/spk/dsm-dark-filter/Makefile)
+          rev=$(sed -n 's/^SPK_REV *= *//p' recipe/spk/dsm-dark-filter/Makefile)
           [ "v$vers-$rev" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME != v$vers-$rev"; exit 1; }
       - name: Fetch spksrc and add the recipe
         run: |
           git init -q spksrc && cd spksrc
           git fetch -q --depth 1 https://github.com/SynoCommunity/spksrc "$SPKSRC_REF"
           git checkout -q FETCH_HEAD
-          cp -r ../recipe/spk/dsm-dark-mode spk/dsm-dark-mode
+          cp -r ../recipe/spk/dsm-dark-filter spk/dsm-dark-filter
       - name: Build (spksrc docker image)
         run: |
-          docker run --rm -v "$PWD/spksrc:/spksrc" -w /spksrc/spk/dsm-dark-mode \
+          docker run --rm -v "$PWD/spksrc:/spksrc" -w /spksrc/spk/dsm-dark-filter \
             ghcr.io/synocommunity/spksrc:latest make arch-noarch-7.2
-          mkdir dist && cp spksrc/packages/dsm-dark-mode_noarch-dsm72_*.spk dist/
+          mkdir dist && cp spksrc/packages/dsm-dark-filter_noarch-dsm72_*.spk dist/
           ls -l dist
       - name: Check the package contents
         run: |
           mkdir chk && tar -xf dist/*.spk -C chk && tar -xzf chk/package.tgz -C chk
-          grep -q '^package="dsm-dark-mode"' chk/INFO
-          grep -q '^dsmappname="SYNO.SDS.DarkMode.Application"' chk/INFO
-          test -f chk/app/config && test -f chk/app/dark-mode.js && test -f chk/app/dark.css && test -f chk/app/dark-frame.css
-          docker run --rm -v "$PWD/chk:/c" node:22-bookworm node --check /c/app/dark-mode.js
+          grep -q '^package="dsm-dark-filter"' chk/INFO
+          grep -q '^dsmappname="SYNO.SDS.DarkFilter.Application"' chk/INFO
+          test -f chk/app/config && test -f chk/app/dark-filter.js && test -f chk/app/dark.css && test -f chk/app/dark-frame.css
+          docker run --rm -v "$PWD/chk:/c" node:22-bookworm node --check /c/app/dark-filter.js
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: spk
@@ -82,5 +82,5 @@ jobs:
           gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
             && gh release upload "$GITHUB_REF_NAME" dist/*.spk dist/SHA256SUMS --clobber --repo "$GITHUB_REPOSITORY" \
             || gh release create "$GITHUB_REF_NAME" dist/*.spk dist/SHA256SUMS --repo "$GITHUB_REPOSITORY" \
-                 --title "Dark Mode for DSM ${GITHUB_REF_NAME#v}" \
+                 --title "Dark Filter ${GITHUB_REF_NAME#v}" \
                  --notes "Install: Package Center > Manual Install. Needs DSM 7.2 or later. One file for every CPU. Preview: tested on DSM 7.4 only. See CHANGELOG.md. Checksums in SHA256SUMS."

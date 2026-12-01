@@ -1,14 +1,14 @@
-# Dark Mode
+# Dark Filter
 
-A dark theme for the DSM 7 desktop. Windows and text turn dark; pictures, icons, the wallpaper, the launcher and the taskbar keep their own colors. Each person turns it on or off for their own account in the **Dark Mode** app. **Uninstalling the package removes the theme completely.**
+A dark theme for the DSM 7 desktop. Windows and text turn dark; pictures, icons, the wallpaper, the launcher and the taskbar keep their own colors. Each person turns it on or off for their own account in the **Dark Filter** app. **Uninstalling the package removes the theme completely.**
 
 !!! note "Package Information"
     - **Maintainer**: @mattcarvercom
-    - **Upstream**: [dsm-dark-mode-spk](https://github.com/mattcarvercom/dsm-dark-mode-spk)
+    - **Upstream**: [dsm-dark-filter-spk](https://github.com/mattcarvercom/dsm-dark-filter-spk)
     - **License**: MIT
 
 !!! warning "Preview"
-    Tested on DSM 7.4 only. DSM has no official dark mode or theming API, so a DSM update can break parts of this. If something looks wrong, turn it off in the Dark Mode app.
+    Tested on DSM 7.4 only. DSM has no official dark mode or theming API, so a DSM update can break parts of this. If something looks wrong, turn it off in the Dark Filter app.
 
 ## Requirements
 
@@ -17,9 +17,9 @@ A dark theme for the DSM 7 desktop. Windows and text turn dark; pictures, icons,
 
 ## Usage
 
-After installing (leave **Run after installation** ticked) reload the DSM page. The theme is on by default. Open **Dark Mode** from the main menu to change it:
+After installing (leave **Run after installation** ticked) reload the DSM page. The theme is on by default. Open **Dark Filter** from the main menu to change it:
 
-- **Dark mode:** Off, On (the default) or Follow browser, for your own account, applied at once without a reload. Follow browser goes dark or light with your browser's own dark setting (or the system's).
+- **Dark filter:** Off, On (the default) or Follow browser, for your own account, applied at once without a reload. Follow browser goes dark or light with your browser's own dark setting (or the system's).
 - **Keep original colors:** CSS selectors, one per line, whose elements keep their normal light colors.
 - **Make dark:** CSS selectors, one per line, that get the theme even where it is normally left alone, for example another package's own page in a window (`iframe[src^="/my-app/"]`).
 - **Custom CSS:** free CSS added after the theme, on the desktop itself.
@@ -55,5 +55,5 @@ One noarch package for DSM 7.2 and later: plain files, no compiled code.
 
 ## Getting Help
 
-- [Package issues](https://github.com/mattcarvercom/dsm-dark-mode-spk/issues)
+- [Package issues](https://github.com/mattcarvercom/dsm-dark-filter-spk/issues)
 - [SynoCommunity issues](https://github.com/SynoCommunity/spksrc/issues)

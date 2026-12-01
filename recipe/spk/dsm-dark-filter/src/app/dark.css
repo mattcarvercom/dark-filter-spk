@@ -1,4 +1,4 @@
-/* Dark Mode for the DSM desktop.
+/* Dark Filter for the DSM desktop.
  *
  * The whole desktop is inverted (white becomes black, and hue-rotate turns the colors back to roughly their own hue), then the
  * parts that should keep their real colors are inverted a second time: pictures, the wallpaper, and the bars and panels that

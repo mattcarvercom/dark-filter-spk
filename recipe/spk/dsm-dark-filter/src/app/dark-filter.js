@@ -1,10 +1,10 @@
-// Dark Mode for the DSM desktop. DSM starts the hidden app SYNO.SDS.DarkMode.Agent in every session when the desktop loads
-// (see the app config), and that adds dark.css to the page. The "Dark Mode" app is only a switch for the person's own account.
+// Dark Filter for the DSM desktop. DSM starts the hidden app SYNO.SDS.DarkFilter.Agent in every session when the desktop loads
+// (see the app config), and that adds dark.css to the page. The "Dark Filter" app is only a switch for the person's own account.
 // DSM's desktop is not a documented API, so everything here fails quietly: with the style sheet missing or DSM changed, the
 // desktop simply stays light.
 (function () {
-    var PKG = "dsm-dark-mode", BASE = "/webman/3rdparty/" + PKG + "/", ID = "dsm-dark-mode";
-    var dm = window.DsmDarkMode = {on: false, started: false};
+    var PKG = "dsm-dark-filter", BASE = "/webman/3rdparty/" + PKG + "/", ID = "dsm-dark-filter";
+    var dm = window.DsmDarkFilter = {on: false, started: false};
 
     function quiet(fn) { try { return fn(); } catch (e) { return undefined; } }
     function link(doc, file) {
@@ -131,12 +131,12 @@
         s.textContent = css;
     }
 
-    function get(key, fallback) { var v = quiet(function () { return SYNO.SDS.UserSettings.getProperty("DarkMode", key); }); return v === undefined || v === null ? fallback : v; }
+    function get(key, fallback) { var v = quiet(function () { return SYNO.SDS.UserSettings.getProperty("DarkFilter", key); }); return v === undefined || v === null ? fallback : v; }
     // mode: "on" (always dark, the default), "off", or "auto" (follow the browser). 0.1.0 saved only an on/off switch ("enabled").
     var MODES = ["off", "on", "auto"];
     function savedMode() { var m = get("mode", ""); return MODES.indexOf(m) >= 0 ? m : (get("enabled", true) === false ? "off" : "on"); }
     dm.settings = function () { return {mode: savedMode(), keep: String(get("keep", "")), dark: String(get("dark", "")), css: String(get("css", ""))}; };
-    dm.store = function (key, value) { quiet(function () { SYNO.SDS.UserSettings.setProperty("DarkMode", key, value); }); };
+    dm.store = function (key, value) { quiet(function () { SYNO.SDS.UserSettings.setProperty("DarkFilter", key, value); }); };
 
     // pages in windows that are themed: DSM's own, and any the person listed under "Make dark"
     var forcedList = "";
@@ -166,20 +166,20 @@
     dm.start = function () { if (!dm.started) { dm.started = true; watchBrowser(); dm.apply(dm.wanted()); } };
 })();
 
-Ext.define("SYNO.SDS.DarkMode.Agent", {
+Ext.define("SYNO.SDS.DarkFilter.Agent", {
     extend: "SYNO.SDS.AppInstance",
     initInstance: function () {
         this.addInstance(new Ext.Component({appInstance: this}));   // no window: DSM only needs an instance to keep alive
-        window.DsmDarkMode.start();
+        window.DsmDarkFilter.start();
     }
 });
 
-Ext.define("SYNO.SDS.DarkMode.Application", {
+Ext.define("SYNO.SDS.DarkFilter.Application", {
     extend: "SYNO.SDS.AppInstance",
-    appWindowName: "SYNO.SDS.DarkMode.MainWindow"
+    appWindowName: "SYNO.SDS.DarkFilter.MainWindow"
 });
 
-Ext.define("SYNO.SDS.DarkMode.MainWindow", {
+Ext.define("SYNO.SDS.DarkFilter.MainWindow", {
     extend: "SYNO.SDS.AppWindow",
 
     constructor: function (cfg) {
@@ -192,8 +192,8 @@ Ext.define("SYNO.SDS.DarkMode.MainWindow", {
             '.dm-seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.dm-seg span{display:block;padding:6px 18px;font-size:13px;border-left:1px solid rgba(128,128,128,.6)}' +
             '.dm-seg label:first-child span{border-left:0}.dm-seg input:checked+span{background:#1769c9;color:#fff}.dm-seg input:focus-visible+span{outline:2px solid #5aa6ff;outline-offset:-2px}#dm-apply:disabled{opacity:.4;cursor:default}</style>';
         var html = sw + '<div style="padding:18px 24px;font-size:14px;line-height:1.5">' +
-            '<div><b>Dark mode</b> <span style="opacity:.7;font-size:13px">&nbsp;For your account only.</span></div>' +
-            '<div class="dm-seg" role="radiogroup" aria-label="Dark mode">' + seg("off", "Off") + seg("on", "On") + seg("auto", "Follow browser") + '</div>' +
+            '<div><b>Dark filter</b> <span style="opacity:.7;font-size:13px">&nbsp;For your account only.</span></div>' +
+            '<div class="dm-seg" role="radiogroup" aria-label="Dark filter">' + seg("off", "Off") + seg("on", "On") + seg("auto", "Follow browser") + '</div>' +
             '<div id="dm-state" style="opacity:.7;font-size:13px;margin-bottom:2px"></div>' +
             '<div style="margin:12px 0 2px"><b>Keep original colors</b> <span style="opacity:.7;font-size:13px">&nbsp;Selectors, one per line, that keep their normal colors.</span></div>' +
             '<textarea id="dm-keep" rows="2" spellcheck="false" placeholder=".my-panel" style="' + box + '"></textarea>' +
@@ -211,7 +211,7 @@ Ext.define("SYNO.SDS.DarkMode.MainWindow", {
                 xtype: "box", autoEl: {tag: "div"}, html: html,
                 listeners: {
                     afterrender: function (b) {
-                        var q = function (id) { return b.el.dom.querySelector(id); }, dm = window.DsmDarkMode, s = dm.settings();
+                        var q = function (id) { return b.el.dom.querySelector(id); }, dm = window.DsmDarkFilter, s = dm.settings();
                         var radios = b.el.dom.querySelectorAll('input[name="dm-mode"]'), keep = q("#dm-keep"), dark = q("#dm-dark"), css = q("#dm-css"), msg = q("#dm-msg"), apply = q("#dm-apply");
                         keep.value = s.keep; dark.value = s.dark; css.value = s.css;
                         var saved = {keep: s.keep, dark: s.dark, css: s.css};

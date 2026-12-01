@@ -5,7 +5,7 @@
 First release. Tested on DSM 7.4 only.
 
 - Dark theme for the DSM desktop. The page is inverted, then pictures, icons, the wallpaper, the launcher, the taskbar and the widget panel are turned back so they keep their real colors. Chart backgrounds are dark, in the widget panel too (Resource Monitor's network graph included); window shadows are uniform.
-- A **Dark Mode** app (in the main menu, for every user) with one three-way control, **Off / On / Follow browser**, that applies at once, for your own account only. On is the default; Follow browser goes dark or light with the browser's or system's own dark setting.
+- A **Dark Filter** app (in the main menu, for every user) with one three-way control, **Off / On / Follow browser**, that applies at once, for your own account only. On is the default; Follow browser goes dark or light with the browser's or system's own dark setting.
 - **Keep original colors**, **Make dark** and **Custom CSS** boxes, per account, applied with the Apply button. Input is checked as you type: errors stop Apply, warnings only inform. `/* comments */` are allowed; `@import` and HTML are not.
 - Pages that are not DSM's own (another package's page in a window) keep their own colors by default; **Make dark** darkens them.
 - Quiet by design: nothing runs on the NAS, nothing is fetched from anywhere, and there is no telemetry.

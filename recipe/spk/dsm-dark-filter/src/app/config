@@ -1,27 +1,27 @@
 {
-  "dark-mode.js": {
-    "SYNO.SDS.DarkMode.Application": {
+  "dark-filter.js": {
+    "SYNO.SDS.DarkFilter.Application": {
       "type": "app",
       "desc": "Turn the dark DSM theme on or off for your account",
-      "icon": "images/dsm-dark-mode-{0}.png",
+      "icon": "images/dsm-dark-filter-{0}.png",
       "texts": "texts",
       "allUsers": true,
       "grantPrivilege": "all",
       "advanceGrantPrivilege": true,
       "depend": [],
       "allowMultiInstance": false,
-      "title": "Dark Mode"
+      "title": "Dark Filter"
     },
-    "SYNO.SDS.DarkMode.MainWindow": {
+    "SYNO.SDS.DarkFilter.MainWindow": {
       "type": "lib",
       "depend": [],
       "texts": "texts",
-      "icon": "images/dsm-dark-mode-{0}.png"
+      "icon": "images/dsm-dark-filter-{0}.png"
     },
-    "SYNO.SDS.DarkMode.Agent": {
+    "SYNO.SDS.DarkFilter.Agent": {
       "type": "app",
       "hidden": true,
-      "title": "Dark Mode",
+      "title": "Dark Filter",
       "texts": "texts",
       "allUsers": true,
       "allowMultiInstance": false,

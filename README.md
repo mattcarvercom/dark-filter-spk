@@ -1,13 +1,13 @@
-<p align="center"><img src="icon.svg" width="96" alt="Dark Mode icon"></p>
+<p align="center"><img src="icon.svg" width="96" alt="Dark Filter icon"></p>
 
-# Dark Mode for DSM
+# Dark Filter
 
-A dark theme for the **DSM 7 desktop**. Windows and text turn dark; pictures, icons, the wallpaper, the launcher and the taskbar keep their own colors. Each person turns it on or off for their own account in the **Dark Mode** app, and can add their own rules for the odd page that does not look right.
+A dark theme for the **DSM 7 desktop**. Windows and text turn dark; pictures, icons, the wallpaper, the launcher and the taskbar keep their own colors. Each person turns it on or off for their own account in the **Dark Filter** app, and can add their own rules for the odd page that does not look right.
 
-> **Preview.** Tested on DSM 7.4 only. DSM has no official dark mode and no theming API, so this works by changing how the page is drawn, and a DSM update can break parts of it. If something looks wrong, turn it off in the Dark Mode app and [open an issue](https://github.com/mattcarvercom/dsm-dark-mode-spk/issues).
+> **Preview.** Tested on DSM 7.4 only. DSM has no official dark mode and no theming API, so this works by changing how the page is drawn, and a DSM update can break parts of it. If something looks wrong, turn it off in the Dark Filter app and [open an issue](https://github.com/mattcarvercom/dsm-dark-filter-spk/issues).
 
 - **Per account.** Everyone who signs in to DSM can switch it for themselves. Nothing is changed for other users.
-- **Off, On or Follow browser.** One three-way control in the Dark Mode app, applied at once: no reload, and your open windows stay where they are. *On* is the default; *Follow browser* goes dark or light with your browser's or system's own dark setting.
+- **Off, On or Follow browser.** One three-way control in the Dark Filter app, applied at once: no reload, and your open windows stay where they are. *On* is the default; *Follow browser* goes dark or light with your browser's or system's own dark setting.
 - **Your own rules** (all per account, applied with the Apply button):
   - **Keep original colors**: CSS selectors whose elements keep their normal light colors.
   - **Make dark**: CSS selectors that get the theme even where it is normally left alone, such as another package's own page in a window.
@@ -16,19 +16,28 @@ A dark theme for the **DSM 7 desktop**. Windows and text turn dark; pictures, ic
 - **Nothing runs on the NAS and nothing leaves it.** The package is a style sheet and a small script served from DSM itself. No service, no network requests, no telemetry, no fonts or icons from a CDN.
 - **One file for every CPU**, DSM 7.2 and later.
 
+## Not the same as Dark Mode for DSM
+
+SynoCommunity also has a pull request for [Dark Mode for DSM](https://github.com/SoulInfernoDE/synology-dsm-dark-mode) (PR #7655, a separate project). That one builds a full theme on the NAS from the stylesheets DSM loads, and also covers the login page and themes charts through their own color options. This package takes the opposite approach, on purpose:
+
+- **Nothing runs on the NAS.** No service, no generator, no web endpoint of its own, no network requests: a style sheet and a small script served from DSM itself. Less to audit, less to break.
+- **Nothing to rebuild.** The filter applies to whatever DSM draws, so a new DSM page or package window is dark without anything being regenerated.
+- **Your own rules**, per account: keep original colors, make dark, custom CSS.
+- **Limits that come with it:** no login page, charts are inverted with everything else, and a short flash of the light desktop while DSM loads. If you want the most complete theme, that package is the better fit. Use one or the other: both change how the same pages are drawn.
+
 ## Install
 
-1. Download the `.spk` from [Releases](https://github.com/mattcarvercom/dsm-dark-mode-spk/releases) (the `SHA256SUMS` file is next to it).
+1. Download the `.spk` from [Releases](https://github.com/mattcarvercom/dsm-dark-filter-spk/releases) (the `SHA256SUMS` file is next to it).
 2. Package Center > **Manual Install**, choose the file, and leave **Run after installation** ticked. The package must be running: a stopped package does not apply the theme.
-3. Reload the DSM page. The theme is on by default; open **Dark Mode** from the main menu to change it.
+3. Reload the DSM page. The theme is on by default; open **Dark Filter** from the main menu to change it.
 
 ## Use
 
-Open **Dark Mode** from the DSM main menu.
+Open **Dark Filter** from the DSM main menu.
 
 | Setting | What it does |
 | --- | --- |
-| **Dark mode** (Off / On / Follow browser) | Off: always light. On (default): always dark. Follow browser: dark when the browser's dark setting (`prefers-color-scheme`) is on, light otherwise, changing at once. Applied at once, for your account. |
+| **Dark filter** (Off / On / Follow browser) | Off: always light. On (default): always dark. Follow browser: dark when the browser's dark setting (`prefers-color-scheme`) is on, light otherwise, changing at once. Applied at once, for your account. |
 | **Keep original colors** | One CSS selector per line (commas also work). What they match keeps its normal, light colors. A pasted `.a > .b { }` is fine; declarations belong in Custom CSS. |
 | **Make dark** | One CSS selector per line. What they match gets the theme even where it is normally skipped. Example: `iframe[src^="/my-app/"]`. |
 | **Custom CSS** | Added after the theme, on the desktop itself. It does not reach inside windows that are pages of their own. |
@@ -52,18 +61,18 @@ Open **Dark Mode** from the DSM main menu.
 
 ## Uninstall
 
-Package Center > Dark Mode > Uninstall. The style sheet and the app are removed, and nothing is left on the NAS. Your saved rules stay in your DSM user settings and do nothing without the package.
+Package Center > Dark Filter > Uninstall. The style sheet and the app are removed, and nothing is left on the NAS. Your saved rules stay in your DSM user settings and do nothing without the package.
 
 ## Build
 
-The package is a [SynoCommunity spksrc](https://github.com/SynoCommunity/spksrc) recipe (`recipe/spk/dsm-dark-mode`), so these SPKs are the ones SynoCommunity builds. CI does exactly this; by hand you need Docker:
+The package is a [SynoCommunity spksrc](https://github.com/SynoCommunity/spksrc) recipe (`recipe/spk/dsm-dark-filter`), so these SPKs are the ones SynoCommunity builds. CI does exactly this; by hand you need Docker:
 
 ```sh
 git clone https://github.com/SynoCommunity/spksrc && cd spksrc
 git checkout <SPKSRC_REF from .github/workflows/build.yml>
-cp -r ../dsm-dark-mode-spk/recipe/spk/dsm-dark-mode spk/
-docker run --rm -v "$PWD:/spksrc" -w /spksrc/spk/dsm-dark-mode ghcr.io/synocommunity/spksrc:latest make arch-noarch-7.2
-# -> packages/dsm-dark-mode_noarch-dsm72_<version>.spk
+cp -r ../dsm-dark-filter-spk/recipe/spk/dsm-dark-filter spk/
+docker run --rm -v "$PWD:/spksrc" -w /spksrc/spk/dsm-dark-filter ghcr.io/synocommunity/spksrc:latest make arch-noarch-7.2
+# -> packages/dsm-dark-filter_noarch-dsm72_<version>.spk
 ```
 
 ## Test
