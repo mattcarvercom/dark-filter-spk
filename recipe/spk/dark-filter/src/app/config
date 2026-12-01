@@ -3,7 +3,7 @@
     "SYNO.SDS.DarkFilter.Application": {
       "type": "app",
       "desc": "Turn the dark DSM theme on or off for your account",
-      "icon": "images/dsm-dark-filter-{0}.png",
+      "icon": "images/dark-filter-{0}.png",
       "texts": "texts",
       "allUsers": true,
       "grantPrivilege": "all",
@@ -16,7 +16,7 @@
       "type": "lib",
       "depend": [],
       "texts": "texts",
-      "icon": "images/dsm-dark-filter-{0}.png"
+      "icon": "images/dark-filter-{0}.png"
     },
     "SYNO.SDS.DarkFilter.Agent": {
       "type": "app",

@@ -4,7 +4,7 @@ A dark theme for the DSM 7 desktop. Windows and text turn dark; pictures, icons,
 
 !!! note "Package Information"
     - **Maintainer**: @mattcarvercom
-    - **Upstream**: [dsm-dark-filter-spk](https://github.com/mattcarvercom/dsm-dark-filter-spk)
+    - **Upstream**: [dark-filter-spk](https://github.com/mattcarvercom/dark-filter-spk)
     - **License**: MIT
 
 !!! warning "Preview"
@@ -55,5 +55,5 @@ One noarch package for DSM 7.2 and later: plain files, no compiled code.
 
 ## Getting Help
 
-- [Package issues](https://github.com/mattcarvercom/dsm-dark-filter-spk/issues)
+- [Package issues](https://github.com/mattcarvercom/dark-filter-spk/issues)
 - [SynoCommunity issues](https://github.com/SynoCommunity/spksrc/issues)

@@ -4,7 +4,7 @@
 
 A dark theme for the **DSM 7 desktop**. Windows and text turn dark; pictures, icons, the wallpaper, the launcher and the taskbar keep their own colors. Each person turns it on or off for their own account in the **Dark Filter** app, and can add their own rules for the odd page that does not look right.
 
-> **Preview.** Tested on DSM 7.4 only. DSM has no official dark mode and no theming API, so this works by changing how the page is drawn, and a DSM update can break parts of it. If something looks wrong, turn it off in the Dark Filter app and [open an issue](https://github.com/mattcarvercom/dsm-dark-filter-spk/issues).
+> **Preview.** Tested on DSM 7.4 only. DSM has no official dark mode and no theming API, so this works by changing how the page is drawn, and a DSM update can break parts of it. If something looks wrong, turn it off in the Dark Filter app and [open an issue](https://github.com/mattcarvercom/dark-filter-spk/issues).
 
 - **Per account.** Everyone who signs in to DSM can switch it for themselves. Nothing is changed for other users.
 - **Off, On or Follow browser.** One three-way control in the Dark Filter app, applied at once: no reload, and your open windows stay where they are. *On* is the default; *Follow browser* goes dark or light with your browser's or system's own dark setting.
@@ -27,7 +27,7 @@ SynoCommunity also has a pull request for [Dark Mode for DSM](https://github.com
 
 ## Install
 
-1. Download the `.spk` from [Releases](https://github.com/mattcarvercom/dsm-dark-filter-spk/releases) (the `SHA256SUMS` file is next to it).
+1. Download the `.spk` from [Releases](https://github.com/mattcarvercom/dark-filter-spk/releases) (the `SHA256SUMS` file is next to it).
 2. Package Center > **Manual Install**, choose the file, and leave **Run after installation** ticked. The package must be running: a stopped package does not apply the theme.
 3. Reload the DSM page. The theme is on by default; open **Dark Filter** from the main menu to change it.
 
@@ -65,14 +65,14 @@ Package Center > Dark Filter > Uninstall. The style sheet and the app are remove
 
 ## Build
 
-The package is a [SynoCommunity spksrc](https://github.com/SynoCommunity/spksrc) recipe (`recipe/spk/dsm-dark-filter`), so these SPKs are the ones SynoCommunity builds. CI does exactly this; by hand you need Docker:
+The package is a [SynoCommunity spksrc](https://github.com/SynoCommunity/spksrc) recipe (`recipe/spk/dark-filter`), so these SPKs are the ones SynoCommunity builds. CI does exactly this; by hand you need Docker:
 
 ```sh
 git clone https://github.com/SynoCommunity/spksrc && cd spksrc
 git checkout <SPKSRC_REF from .github/workflows/build.yml>
-cp -r ../dsm-dark-filter-spk/recipe/spk/dsm-dark-filter spk/
-docker run --rm -v "$PWD:/spksrc" -w /spksrc/spk/dsm-dark-filter ghcr.io/synocommunity/spksrc:latest make arch-noarch-7.2
-# -> packages/dsm-dark-filter_noarch-dsm72_<version>.spk
+cp -r ../dark-filter-spk/recipe/spk/dark-filter spk/
+docker run --rm -v "$PWD:/spksrc" -w /spksrc/spk/dark-filter ghcr.io/synocommunity/spksrc:latest make arch-noarch-7.2
+# -> packages/dark-filter_noarch-dsm72_<version>.spk
 ```
 
 ## Test

@@ -1,7 +1,7 @@
-SPK_NAME = dsm-dark-filter
+SPK_NAME = dark-filter
 SPK_VERS = 0.1.0
 SPK_REV = 1
-SPK_ICON = src/dsm-dark-filter.png
+SPK_ICON = src/dark-filter.png
 
 # Plain files for the DSM desktop (no service, no program): one package for every CPU
 override ARCH = noarch
@@ -20,7 +20,7 @@ DESCRIPTION_JPN = DSM デスクトップ用のダークテーマです。ウィ�
 DESCRIPTION_PTB = Um tema escuro para a área de trabalho do DSM. Escurece janelas e texto, mantendo imagens, ícones e o papel de parede como estão. Cada pessoa pode desativá-lo na própria conta e adicionar suas próprias regras.
 DESCRIPTION_RUS = Тёмная тема для рабочего стола DSM. Окна и текст становятся тёмными, а изображения, значки и обои остаются без изменений. Каждый пользователь может отключить её для своей учётной записи и добавить собственные правила.
 DESCRIPTION_SPN = Un tema oscuro para el escritorio de DSM. Oscurece las ventanas y el texto y deja las imágenes, los iconos y el fondo como están. Cada persona puede desactivarlo en su propia cuenta y añadir sus propias reglas.
-HOMEPAGE = https://github.com/mattcarvercom/dsm-dark-filter-spk
+HOMEPAGE = https://github.com/mattcarvercom/dark-filter-spk
 LICENSE = MIT
 CHANGELOG = "Preview release."
 

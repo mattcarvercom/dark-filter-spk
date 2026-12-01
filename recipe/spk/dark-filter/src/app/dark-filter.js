@@ -3,7 +3,7 @@
 // DSM's desktop is not a documented API, so everything here fails quietly: with the style sheet missing or DSM changed, the
 // desktop simply stays light.
 (function () {
-    var PKG = "dsm-dark-filter", BASE = "/webman/3rdparty/" + PKG + "/", ID = "dsm-dark-filter";
+    var PKG = "dark-filter", BASE = "/webman/3rdparty/" + PKG + "/", ID = "dark-filter";
     var dm = window.DsmDarkFilter = {on: false, started: false};
 
     function quiet(fn) { try { return fn(); } catch (e) { return undefined; } }

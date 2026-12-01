@@ -2,7 +2,7 @@ name: build
 
 # Runs the tests, then builds the SPK with SynoCommunity's own spksrc toolchain from the recipe in recipe/ (the same
 # files that are proposed upstream). Pushing a tag like v0.1.0-1 (= SPK_VERS-SPK_REV in
-# recipe/spk/dsm-dark-filter/Makefile) also publishes a GitHub release.
+# recipe/spk/dark-filter/Makefile) also publishes a GitHub release.
 on:
   push:
     branches: [main]
@@ -35,25 +35,25 @@ jobs:
       - name: The tag must match the recipe version
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
-          vers=$(sed -n 's/^SPK_VERS *= *//p' recipe/spk/dsm-dark-filter/Makefile)
-          rev=$(sed -n 's/^SPK_REV *= *//p' recipe/spk/dsm-dark-filter/Makefile)
+          vers=$(sed -n 's/^SPK_VERS *= *//p' recipe/spk/dark-filter/Makefile)
+          rev=$(sed -n 's/^SPK_REV *= *//p' recipe/spk/dark-filter/Makefile)
           [ "v$vers-$rev" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME != v$vers-$rev"; exit 1; }
       - name: Fetch spksrc and add the recipe
         run: |
           git init -q spksrc && cd spksrc
           git fetch -q --depth 1 https://github.com/SynoCommunity/spksrc "$SPKSRC_REF"
           git checkout -q FETCH_HEAD
-          cp -r ../recipe/spk/dsm-dark-filter spk/dsm-dark-filter
+          cp -r ../recipe/spk/dark-filter spk/dark-filter
       - name: Build (spksrc docker image)
         run: |
-          docker run --rm -v "$PWD/spksrc:/spksrc" -w /spksrc/spk/dsm-dark-filter \
+          docker run --rm -v "$PWD/spksrc:/spksrc" -w /spksrc/spk/dark-filter \
             ghcr.io/synocommunity/spksrc:latest make arch-noarch-7.2
-          mkdir dist && cp spksrc/packages/dsm-dark-filter_noarch-dsm72_*.spk dist/
+          mkdir dist && cp spksrc/packages/dark-filter_noarch-dsm72_*.spk dist/
           ls -l dist
       - name: Check the package contents
         run: |
           mkdir chk && tar -xf dist/*.spk -C chk && tar -xzf chk/package.tgz -C chk
-          grep -q '^package="dsm-dark-filter"' chk/INFO
+          grep -q '^package="dark-filter"' chk/INFO
           grep -q '^dsmappname="SYNO.SDS.DarkFilter.Application"' chk/INFO
           test -f chk/app/config && test -f chk/app/dark-filter.js && test -f chk/app/dark.css && test -f chk/app/dark-frame.css
           docker run --rm -v "$PWD/chk:/c" node:22-bookworm node --check /c/app/dark-filter.js

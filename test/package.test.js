@@ -2,7 +2,7 @@
 // Checks that need no DSM: the files are well formed, the config names what the script defines, and the scripts behave
 // against a small fake of the page.
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
-const APP = path.join(__dirname, '..', 'recipe', 'spk', 'dsm-dark-filter', 'src', 'app');
+const APP = path.join(__dirname, '..', 'recipe', 'spk', 'dark-filter', 'src', 'app');
 const read = (f) => fs.readFileSync(path.join(APP, f), 'utf8');
 
 test('style sheets have balanced braces', () => {
@@ -29,10 +29,10 @@ function fakeDesktop(settings, browser) {
 
 test('dark by default, off when the person turned it off, and the switch adds and removes the style sheet', () => {
   let { ctx, doc } = fakeDesktop({}); ctx.DsmDarkFilter.start();
-  assert.ok(doc.getElementById('dsm-dark-filter'), 'on by default'); assert.match(doc.getElementById('dsm-dark-filter').href, /dark\.css$/);
-  ctx.DsmDarkFilter.apply(false); assert.equal(doc.getElementById('dsm-dark-filter'), null);
+  assert.ok(doc.getElementById('dark-filter'), 'on by default'); assert.match(doc.getElementById('dark-filter').href, /dark\.css$/);
+  ctx.DsmDarkFilter.apply(false); assert.equal(doc.getElementById('dark-filter'), null);
   ctx.DsmDarkFilter.saveMode('off'); assert.equal(ctx.DsmDarkFilter.settings().mode, 'off');
-  ({ ctx, doc } = fakeDesktop({ mode: 'off' })); ctx.DsmDarkFilter.start(); assert.equal(doc.getElementById('dsm-dark-filter'), null, 'stays light when switched off');
+  ({ ctx, doc } = fakeDesktop({ mode: 'off' })); ctx.DsmDarkFilter.start(); assert.equal(doc.getElementById('dark-filter'), null, 'stays light when switched off');
   ({ ctx, doc } = fakeDesktop({ enabled: false })); assert.equal(ctx.DsmDarkFilter.settings().mode, 'off', '0.1.0 saved only an on/off switch: kept as Off');
   ({ ctx, doc } = fakeDesktop({ enabled: true })); assert.equal(ctx.DsmDarkFilter.settings().mode, 'on'); assert.equal(fakeDesktop({ mode: 'bogus' }).ctx.DsmDarkFilter.settings().mode, 'on', 'an unknown value is the default');
 });
@@ -53,9 +53,9 @@ test('keep-original-color rules: plain selectors become rules, anything that cou
 
 test('custom rules are applied with the theme, saved per person, and removed when it is turned off', () => {
   const { ctx, doc } = fakeDesktop({ keep: '.x', css: 'a{b:c}' }); ctx.DsmDarkFilter.start();
-  assert.match(doc.getElementById('dsm-dark-filter-custom').textContent, /\.x \{filter/); assert.match(doc.getElementById('dsm-dark-filter-custom').textContent, /a\{b:c\}/);
-  ctx.DsmDarkFilter.saveRules('.y', ''); assert.match(doc.getElementById('dsm-dark-filter-custom').textContent, /\.y \{filter/); assert.doesNotMatch(doc.getElementById('dsm-dark-filter-custom').textContent, /a\{b:c\}/);
-  ctx.DsmDarkFilter.apply(false); assert.equal(doc.getElementById('dsm-dark-filter-custom'), null);
+  assert.match(doc.getElementById('dark-filter-custom').textContent, /\.x \{filter/); assert.match(doc.getElementById('dark-filter-custom').textContent, /a\{b:c\}/);
+  ctx.DsmDarkFilter.saveRules('.y', ''); assert.match(doc.getElementById('dark-filter-custom').textContent, /\.y \{filter/); assert.doesNotMatch(doc.getElementById('dark-filter-custom').textContent, /a\{b:c\}/);
+  ctx.DsmDarkFilter.apply(false); assert.equal(doc.getElementById('dark-filter-custom'), null);
 });
 
 test('the theme restores what DSM draws dark, and does not flip nested restores back', () => {
@@ -118,25 +118,25 @@ test('keep box: a pasted rule skeleton works, declarations get a helpful message
 
 test('"Make dark" selectors switch the put-back off, are checked like the others, and are stored per person', () => {
   const { ctx, doc } = fakeDesktop({ dark: 'iframe[src^="/my-app/"]' }), dm = ctx.DsmDarkFilter; dm.start();
-  assert.match(doc.getElementById('dsm-dark-filter-custom').textContent, /iframe\[src\^="\/my-app\/"\] \{filter: none !important\}/);
+  assert.match(doc.getElementById('dark-filter-custom').textContent, /iframe\[src\^="\/my-app\/"\] \{filter: none !important\}/);
   assert.match(dm.check('', '', 'a { b: c }').errors[0], /^Make dark, line 1: this box takes selectors only/);
   assert.equal(dm.check('', '', '.ok\n/* note */').errors.length, 0);
   assert.equal(dm.saveRules('', '', 'a{'), false); assert.equal(dm.saveRules('', '', '.mine'), true);
-  assert.match(doc.getElementById('dsm-dark-filter-custom').textContent, /\.mine \{filter: none !important\}/);
+  assert.match(doc.getElementById('dark-filter-custom').textContent, /\.mine \{filter: none !important\}/);
   assert.equal(dm.settings().dark, '.mine');
 });
 
 test('three modes: Off, On (the default) and Follow browser, where the browser\'s dark setting decides, live', () => {
   let b = { dark: false }, { ctx, doc } = fakeDesktop({}, b), dm = ctx.DsmDarkFilter; dm.start();
-  assert.equal(dm.settings().mode, 'on'); assert.ok(doc.getElementById('dsm-dark-filter'), 'On is the default and ignores the browser');
-  assert.equal(dm.saveMode('auto'), true); assert.equal(doc.getElementById('dsm-dark-filter'), null, 'light browser: light desktop');
-  b.dark = true; b.flip(); assert.match(doc.getElementById('dsm-dark-filter').href, /dark\.css$/, 'the browser went dark: the desktop follows at once');
-  b.dark = false; b.flip(); assert.equal(doc.getElementById('dsm-dark-filter'), null); assert.equal(doc.getElementById('dsm-dark-filter-custom'), null);
-  dm.saveMode('on'); b.dark = false; b.flip(); assert.ok(doc.getElementById('dsm-dark-filter'), 'On: browser changes no longer matter');
-  dm.saveMode('off'); b.dark = true; b.flip(); assert.equal(doc.getElementById('dsm-dark-filter'), null, 'Off: stays light in a dark browser');
+  assert.equal(dm.settings().mode, 'on'); assert.ok(doc.getElementById('dark-filter'), 'On is the default and ignores the browser');
+  assert.equal(dm.saveMode('auto'), true); assert.equal(doc.getElementById('dark-filter'), null, 'light browser: light desktop');
+  b.dark = true; b.flip(); assert.match(doc.getElementById('dark-filter').href, /dark\.css$/, 'the browser went dark: the desktop follows at once');
+  b.dark = false; b.flip(); assert.equal(doc.getElementById('dark-filter'), null); assert.equal(doc.getElementById('dark-filter-custom'), null);
+  dm.saveMode('on'); b.dark = false; b.flip(); assert.ok(doc.getElementById('dark-filter'), 'On: browser changes no longer matter');
+  dm.saveMode('off'); b.dark = true; b.flip(); assert.equal(doc.getElementById('dark-filter'), null, 'Off: stays light in a dark browser');
   assert.equal(dm.saveMode('sepia'), false); assert.equal(dm.settings().mode, 'off', 'an unknown mode is refused');
-  ({ ctx, doc } = fakeDesktop({ mode: 'auto' }, { dark: true })); ctx.DsmDarkFilter.start(); assert.ok(doc.getElementById('dsm-dark-filter'), 'starts dark in a dark browser');
-  ({ ctx, doc } = fakeDesktop({ mode: 'auto' }, { dark: false })); ctx.DsmDarkFilter.start(); assert.equal(doc.getElementById('dsm-dark-filter'), null, 'starts light in a light browser');
+  ({ ctx, doc } = fakeDesktop({ mode: 'auto' }, { dark: true })); ctx.DsmDarkFilter.start(); assert.ok(doc.getElementById('dark-filter'), 'starts dark in a dark browser');
+  ({ ctx, doc } = fakeDesktop({ mode: 'auto' }, { dark: false })); ctx.DsmDarkFilter.start(); assert.equal(doc.getElementById('dark-filter'), null, 'starts light in a light browser');
 });
 
 test('Follow browser without matchMedia gives the default (dark), and an open settings window is told about changes', () => {
