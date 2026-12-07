@@ -27,6 +27,19 @@ SynoCommunity also has a pull request for [Dark Mode for DSM](https://github.com
 
 ## Install
 
+### From Package Center (recommended)
+
+Add the package source once and DSM offers new versions as updates:
+
+1. In DSM open **Package Center > Settings > Package Sources** and choose **Add**.
+2. Name it anything and enter `https://mattcarvercom.github.io/packages/index.json`. It must be the `index.json` address.
+3. In the same Settings window, **Trust level** must allow publishers other than Synology.
+4. Open **Community**, find **Dark Filter** and choose **Install**. DSM warns that the package is not from Synology; that is expected for every package that is not.
+
+The source also carries the other DSM packages from this account. How it works: [mattcarvercom/packages](https://github.com/mattcarvercom/packages).
+
+### Manual install
+
 1. Download the `.spk` from [Releases](https://github.com/mattcarvercom/dark-filter-spk/releases) (the `SHA256SUMS` file is next to it).
 2. Package Center > **Manual Install**, choose the file, and leave **Run after installation** ticked. The package must be running: a stopped package does not apply the theme.
 3. Reload the DSM page. The theme is on by default; open **Dark Filter** from the main menu to change it.
