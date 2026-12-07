@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2-1
+
+- Container Manager's Terminal keeps its own black background. It was inverted with the rest of the page and came out white.
+
 ## 0.1.1-1
 
 - Fixed a missing apostrophe in the French description.

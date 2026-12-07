@@ -9,6 +9,10 @@ test('style sheets have balanced braces', () => {
   for (const f of ['dark.css', 'dark-frame.css']) { const c = read(f); assert.equal(c.split('{').length, c.split('}').length, f); }
 });
 
+test('Container Manager Terminal (term.js) keeps its own black background', () => {
+  assert.match(read('dark.css'), /\.terminal\s*\{\s*filter:\s*invert\(1\) hue-rotate\(180deg\);?\s*\}/);
+});
+
 test('the app config names classes that the script defines, and the agent starts by itself', () => {
   const cfg = JSON.parse(read('config'))['dark-filter.js'], js = read('dark-filter.js');
   for (const id of Object.keys(cfg)) assert.ok(js.includes(`"${id}"`), id + ' is defined');
