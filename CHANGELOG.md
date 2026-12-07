@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1-1
+
+- Fixed a missing apostrophe in the French description.
+
 ## 0.1.0 (preview)
 
 First release. Tested on DSM 7.4 only.

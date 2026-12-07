@@ -53,6 +53,7 @@ jobs:
       - name: Check the package contents
         run: |
           mkdir chk && tar -xf dist/*.spk -C chk && tar -xzf chk/package.tgz -C chk
+          for l in chs fre ger ita jpn ptb rus spn; do grep -q "^description_$l=\"" chk/INFO || { echo "missing description_$l in INFO"; exit 1; }; done
           grep -q '^package="dark-filter"' chk/INFO
           grep -q '^dsmappname="SYNO.SDS.DarkFilter.Application"' chk/INFO
           test -f chk/app/config && test -f chk/app/dark-filter.js && test -f chk/app/dark.css && test -f chk/app/dark-frame.css
