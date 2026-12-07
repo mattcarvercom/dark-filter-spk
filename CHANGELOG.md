@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3-1
+
+- The Container Manager Terminal keeps its own dark colors, frame included. 0.1.2 restored only the inner terminal, so the wrapper around it was still inverted (light).
+
 ## 0.1.2-1
 
 - Container Manager's Terminal keeps its own black background. It was inverted with the rest of the page and came out white.
