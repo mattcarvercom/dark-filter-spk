@@ -76,6 +76,16 @@ Open **Dark Filter** from the DSM main menu.
 
 Package Center > Dark Filter > Uninstall. The style sheet and the app are removed, and nothing is left on the NAS. Your saved rules stay in your DSM user settings and do nothing without the package.
 
+## Keeping the list of dark surfaces up to date
+
+The page is inverted, so anything DSM draws dark on purpose (tooltips, toasts, a terminal) would come out light unless it is put back (the second block in `dark.css`). To find candidates, run the audit on the NAS; it only reads files:
+
+```sh
+ssh your-nas 'sudo python3 -' < tools/audit-dark-surfaces.py
+```
+
+It lists the dark backgrounds in DSM's own style sheets and in the apps' style sheets and scripts. Each hit needs a look at the live window before it is added, and only the outermost dark element of a part belongs in `dark.css`. Styles an app builds at run time (the Container Manager terminal does this) are invisible to a style sheet scan and are found by looking.
+
 ## Build
 
 The package is a [SynoCommunity spksrc](https://github.com/SynoCommunity/spksrc) recipe (`recipe/spk/dark-filter`), so these SPKs are the ones SynoCommunity builds. CI does exactly this; by hand you need Docker:

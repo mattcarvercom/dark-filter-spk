@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.4-1
+
+- Tooltips, toasts, the dim layers behind dialogs and the About window keep the dark look DSM draws for them. They were inverted with the page and came out light. Tooltips were checked on a live desktop; the others are taken from DSM's own style sheets.
+- `tools/audit-dark-surfaces.py` lists every dark background in DSM's style sheets, to find more of these after a DSM update.
+
 ## 0.1.3-1
 
 - The Container Manager Terminal keeps its own dark colors, frame included. 0.1.2 restored only the inner terminal, so the wrapper around it was still inverted (light).

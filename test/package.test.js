@@ -13,6 +13,15 @@ test('Container Manager Terminal (term.js) keeps its own dark background', () =>
   assert.match(read('dark.css'), /\.syno-sds-docker-term-outline\s*\{\s*filter:\s*invert\(1\) hue-rotate\(180deg\);?\s*\}/);
 });
 
+test('dark-by-design overlays are put back, with their pictures left alone', () => {
+  const css = read('dark.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const sel of ['.x-tip', '.v-toast', '.v-window.v-about-window.dark-theme', '.sds-expose-mask', '.v-window-container-mask']) {
+    const rules = css.split('}').filter((r) => r.includes('filter: invert(1) hue-rotate(180deg)') && r.split('{')[0].split(',').some((x) => x.trim() === sel));
+    assert.ok(rules.length, sel + ' is restored');
+  }
+  assert.match(css, /\.x-tip img[^{]*\{\s*filter:\s*none/);
+});
+
 test('the app config names classes that the script defines, and the agent starts by itself', () => {
   const cfg = JSON.parse(read('config'))['dark-filter.js'], js = read('dark-filter.js');
   for (const id of Object.keys(cfg)) assert.ok(js.includes(`"${id}"`), id + ' is defined');
