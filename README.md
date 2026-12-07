@@ -2,6 +2,8 @@
 
 # Dark Filter
 
+> **Install from the package source:** [mattcarvercom.github.io/packages](https://mattcarvercom.github.io/packages/) has the setup steps and every package, with update notices in Package Center.
+
 A dark theme for the **DSM 7 desktop**. Windows and text turn dark; pictures, icons, the wallpaper, the launcher and the taskbar keep their own colors. Each person turns it on or off for their own account in the **Dark Filter** app, and can add their own rules for the odd page that does not look right.
 
 > **Preview.** Tested on DSM 7.4 only. DSM has no official dark mode and no theming API, so this works by changing how the page is drawn, and a DSM update can break parts of it. If something looks wrong, turn it off in the Dark Filter app and [open an issue](https://github.com/mattcarvercom/dark-filter-spk/issues).
